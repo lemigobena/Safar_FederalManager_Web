@@ -1,25 +1,36 @@
 import { NavLink } from 'react-router-dom';
+import { TRANSLATIONS } from '../i18n/translations';
+import type { Language } from '../types';
 
-const NAV_ITEMS = [
-  { to: '/', label: 'National Dashboard' },
-  { to: '/national', label: 'Regions & Fares' },
-  { to: '/reports', label: '7 Ministry Reports' },
-  { to: '/flagged', label: 'Flagged Trips' },
-  { to: '/audit', label: 'Audit Logs' },
-];
+export function Sidebar({ lang }: { lang: Language }) {
+  const t = TRANSLATIONS[lang];
+  const items = [
+    { to: '/', label: t.nav.dashboard },
+    { to: '/regional-managers', label: t.nav.regionalManagers },
+    { to: '/fares', label: t.nav.fares },
+    { to: '/reports', label: t.nav.reports },
+    { to: '/flagged', label: t.nav.flagged },
+    { to: '/audit', label: t.nav.audit },
+  ];
 
-export function Sidebar() {
   return (
-    <aside className="sidebar" aria-label="Primary navigation">
+    <aside className="sidebar">
       <div className="brand">
-        <div className="brand-mark">S</div>
-        <div><div className="brand-name">SAFAR</div><div className="brand-role">Ministry of Logistics</div></div>
+        <div className="brand-name">SAFAR</div>
+        <div className="brand-role">{t.roleLabel}</div>
       </div>
-      {NAV_ITEMS.map((item) => (
-        <NavLink key={item.to} to={item.to} end={item.to === '/'} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-          {item.label}
-        </NavLink>
-      ))}
+      <nav className="sidebar-nav" aria-label={t.primaryNavigation}>
+        {items.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.to === '/'}
+            className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+          >
+            {item.label}
+          </NavLink>
+        ))}
+      </nav>
     </aside>
   );
 }

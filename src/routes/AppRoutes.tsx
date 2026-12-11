@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { INITIAL_AUDIT_LOGS } from '../api/audit.api';
 import { loginFederalManager } from '../api/auth.api';
 import { INITIAL_OFFICIAL_ROUTES, INITIAL_REGIONAL_MANAGERS } from '../api/regions.api';
+import { loadLanguage, saveLanguage } from '../i18n/language';
 import { ProtectedRoute } from '../components/ProtectedRoute';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { AuditLogsPage } from '../pages/AuditLogsPage';
@@ -10,14 +11,17 @@ import { DashboardPage } from '../pages/DashboardPage';
 import { FlaggedTripsPage } from '../pages/FlaggedTripsPage';
 import { LoginPage } from '../pages/LoginPage';
 import { MinistryReportsPage } from '../pages/MinistryReportsPage';
-import { NationalOverviewPage } from '../pages/NationalOverviewPage';
+import { OfficialFaresPage } from '../pages/OfficialFaresPage';
+import { RegionalManagersPage } from '../pages/RegionalManagersPage';
 import type { Language, OfficialRoute, RegionalManagerAccount } from '../types';
 
 export function AppRoutes() {
   const [user, setUser] = useState<ReturnType<typeof loginFederalManager> | null>(() => loginFederalManager(''));
-  const [lang, setLang] = useState<Language>('EN');
+  const [lang, setLang] = useState<Language>(loadLanguage);
   const [regionalManagers, setRegionalManagers] = useState<RegionalManagerAccount[]>(INITIAL_REGIONAL_MANAGERS);
   const [routes, setRoutes] = useState<OfficialRoute[]>(INITIAL_OFFICIAL_ROUTES);
+
+  useEffect(() => saveLanguage(lang), [lang]);
 
   return (
     <BrowserRouter>
@@ -28,7 +32,6 @@ export function AppRoutes() {
           element={
             <ProtectedRoute isAuthenticated={Boolean(user)}>
               <DashboardLayout
-                ministry={user?.ministry ?? ''}
                 managerName={user?.name ?? ''}
                 lang={lang}
                 onLangChange={setLang}
@@ -39,16 +42,23 @@ export function AppRoutes() {
         >
           <Route index element={<DashboardPage regionalManagers={regionalManagers} routes={routes} />} />
           <Route
-            path="national"
+            path="regional-managers"
             element={
-              <NationalOverviewPage
+              <RegionalManagersPage
                 regionalManagers={regionalManagers}
+                onAddRegionalManager={(rm) =>
+                  setRegionalManagers((p) => [{ ...rm, id: `rm-${Date.now()}`, stationsCount: 0 }, ...p])
+                }
+              />
+            }
+          />
+          <Route
+            path="fares"
+            element={
+              <OfficialFaresPage
                 routes={routes}
                 onUpdateFare={(id, fare) =>
                   setRoutes((p) => p.map((r) => (r.id === id ? { ...r, officialFareEtb: fare } : r)))
-                }
-                onAddRegionalManager={(rm) =>
-                  setRegionalManagers((p) => [{ ...rm, id: `rm-${Date.now()}`, stationsCount: 0 }, ...p])
                 }
               />
             }
@@ -56,6 +66,7 @@ export function AppRoutes() {
           <Route path="reports" element={<MinistryReportsPage />} />
           <Route path="flagged" element={<FlaggedTripsPage />} />
           <Route path="audit" element={<AuditLogsPage logs={INITIAL_AUDIT_LOGS} />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
     </BrowserRouter>
