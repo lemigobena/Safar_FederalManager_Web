@@ -89,8 +89,7 @@ tbody tr:hover { background: #F8FAFC; }
 label { font-size: 0.84rem; font-weight: 600; color: var(--safar-ink); }
 input, select, textarea { padding: 9px 11px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 0.9rem; font-family: inherit; background: #fff; }
 input:focus, select:focus { outline: 2px solid var(--safar-teal-tint); border-color: var(--safar-teal); }
-input:user-invalid { border-color: #DC2626; background: #FEF2F2; }
-input:user-valid { border-color: #16A34A; }
+input:user-invalid { border-color: #DC2626; }
 
 /* Native Dialog */
 dialog { margin: auto; border: 1px solid var(--safar-border); border-radius: 10px; padding: 22px; max-width: 480px; width: calc(100% - 32px); box-shadow: 0 20px 40px rgba(15,23,42,0.18); }
@@ -105,8 +104,28 @@ dialog::backdrop { background: rgba(15,23,42,0.45); overflow: hidden; overscroll
 .seat-btn.selected { background: var(--safar-teal); color: #fff; border-color: var(--safar-teal); }
 
 /* Login */
-.login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: linear-gradient(135deg, #F0FDFA 0%, #F8FAFC 100%); }
-.login-card { width: 100%; max-width: 400px; background: #fff; border: 1px solid var(--safar-border); border-radius: 10px; padding: 28px; }
+.login-page { min-height: 100vh; display: grid; grid-template-columns: minmax(320px, 560px) minmax(0, 1fr); }
+.login-brand { background: var(--role-accent); color: #fff; padding: 56px; display: flex; flex-direction: column; justify-content: center; }
+.login-brand-name { font-size: 44px; line-height: 53px; font-weight: 700; }
+.login-brand-portal { margin-top: 15px; font-size: 20px; line-height: 28px; color: rgba(255,255,255,0.9); }
+.login-brand-tagline { margin-top: 24px; font-size: 14px; line-height: 22px; color: rgba(255,255,255,0.8); }
+.login-brand-ministry { margin-top: 17px; font-size: 14px; line-height: 22px; }
+.login-main { display: grid; place-items: center; padding: 24px; }
+.login-card { width: 100%; max-width: 420px; background: var(--safar-surface); border: 1px solid var(--safar-border); border-radius: 8px; padding: 20px 32px 32px; }
+.login-card .lang-switch { display: flex; justify-content: flex-end; margin: 0 -4px 10px 0; }
+.login-field { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+.login-field label { font-size: 13px; line-height: 17px; font-weight: 500; }
+.login-field input { width: 100%; height: 42px; padding: 0 12px; border-color: #CBD5E1; border-radius: 8px; font-size: 14px; }
+.login-field input[aria-invalid="true"] { border-color: #DC2626; background: var(--safar-surface); }
+.password-field { position: relative; }
+.password-field input { padding-right: 44px; }
+.password-toggle { position: absolute; inset: 1px 1px 1px auto; width: 40px; display: grid; place-items: center; background: none; border: 0; border-radius: 8px; color: var(--safar-muted); cursor: pointer; }
+.field-error { font-size: 12px; line-height: 17px; color: #991B1B; }
+.login-alert { margin-top: 20px; padding: 10px 12px; background: #FEE2E2; border: 1px solid #FCA5A5; border-radius: 8px; font-size: 14px; line-height: 18px; color: #991B1B; }
+.login-submit { width: 100%; min-height: 44px; margin-top: 22px; justify-content: center; font-size: 14px; font-weight: 500; }
+.login-alert + .login-submit { margin-top: 16px; }
+.login-submit:disabled { opacity: 0.7; cursor: progress; }
+.login-note { margin-top: 15px; font-size: 12px; line-height: 18px; color: #64748B; }
 
 @media (max-width: 820px) {
   .app-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
@@ -114,4 +133,10 @@ dialog::backdrop { background: rgba(15,23,42,0.45); overflow: hidden; overscroll
   .sidebar-nav { flex-direction: row; overflow-x: auto; }
   .nav-link { white-space: nowrap; }
   .brand { display: none; }
+  .login-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .login-brand { padding: 24px; }
+  .login-brand-name { font-size: 28px; line-height: 34px; }
+  .login-brand-portal { margin-top: 4px; font-size: 16px; }
+  .login-brand-tagline, .login-brand-ministry { display: none; }
+  .login-card { padding: 16px 20px 24px; }
 }

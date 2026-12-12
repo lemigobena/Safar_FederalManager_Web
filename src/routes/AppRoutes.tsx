@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { INITIAL_AUDIT_LOGS } from '../api/audit.api';
-import { loginFederalManager } from '../api/auth.api';
+import { clearSession, loadSession } from '../api/auth.api';
 import { INITIAL_OFFICIAL_ROUTES, INITIAL_REGIONAL_MANAGERS } from '../api/regions.api';
 import { loadLanguage, saveLanguage } from '../i18n/language';
 import { ProtectedRoute } from '../components/ProtectedRoute';
@@ -13,20 +13,30 @@ import { LoginPage } from '../pages/LoginPage';
 import { MinistryReportsPage } from '../pages/MinistryReportsPage';
 import { OfficialFaresPage } from '../pages/OfficialFaresPage';
 import { RegionalManagersPage } from '../pages/RegionalManagersPage';
-import type { Language, OfficialRoute, RegionalManagerAccount } from '../types';
+import type { FederalUser, Language, OfficialRoute, RegionalManagerAccount } from '../types';
 
 export function AppRoutes() {
-  const [user, setUser] = useState<ReturnType<typeof loginFederalManager> | null>(() => loginFederalManager(''));
+  const [user, setUser] = useState<FederalUser | null>(loadSession);
   const [lang, setLang] = useState<Language>(loadLanguage);
   const [regionalManagers, setRegionalManagers] = useState<RegionalManagerAccount[]>(INITIAL_REGIONAL_MANAGERS);
   const [routes, setRoutes] = useState<OfficialRoute[]>(INITIAL_OFFICIAL_ROUTES);
 
   useEffect(() => saveLanguage(lang), [lang]);
 
+  const handleLogout = () => {
+    clearSession();
+    setUser(null);
+  };
+
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage onLogin={(e) => setUser(loginFederalManager(e))} />} />
+        <Route
+          path="/login"
+          element={
+            user ? <Navigate to="/" replace /> : <LoginPage lang={lang} onLangChange={setLang} onLogin={setUser} />
+          }
+        />
         <Route
           path="/"
           element={
@@ -35,7 +45,7 @@ export function AppRoutes() {
                 managerName={user?.name ?? ''}
                 lang={lang}
                 onLangChange={setLang}
-                onLogout={() => setUser(null)}
+                onLogout={handleLogout}
               />
             </ProtectedRoute>
           }
