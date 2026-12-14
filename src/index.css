@@ -56,20 +56,31 @@ body { background: var(--safar-bg); color: var(--safar-ink); line-height: 1.5; }
 .page-subtitle { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--safar-muted); }
 
 /* KPI & Cards */
-.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 24px; }
 .card { background: var(--safar-surface); border: 1px solid var(--safar-border); border-radius: 8px; padding: 16px; }
-.kpi-label { font-size: 0.82rem; color: var(--safar-muted); font-weight: 600; }
-.kpi-value { font-size: 1.65rem; font-weight: 800; color: var(--safar-ink); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.kpi-card { padding: 16px 20px 18px; }
+.kpi-label { font-size: 13px; line-height: 18px; color: var(--safar-muted); font-weight: 500; }
+.kpi-figure { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 12px; margin-top: 4px; }
+.kpi-value { font-size: 28px; line-height: 34px; font-weight: 700; color: var(--safar-ink); font-variant-numeric: tabular-nums; }
+.kpi-value-alert { color: #991B1B; }
+.kpi-unit { font-family: "JetBrains Mono", "Noto Sans Ethiopic", ui-monospace, monospace; font-size: 13px; color: #64748B; }
+.panel { padding: 14px 16px 16px; }
+.panel-title { padding: 0 4px; font-size: 16px; line-height: 20px; font-weight: 600; }
+.panel-subtitle { padding: 0 4px; margin-top: 3px; font-size: 14px; line-height: 20px; color: var(--safar-muted); }
+.panel-table { margin-top: 17px; }
+.panel-table td { white-space: nowrap; }
+.state-message { padding: 32px 16px; text-align: center; font-size: 14px; color: var(--safar-muted); }
+.state-message .btn { margin-top: 12px; }
 
 /* Buttons & Badges */
-.btn { padding: 8px 14px; border-radius: 6px; border: 1px solid transparent; font-weight: 600; font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn { font-family: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid transparent; font-weight: 600; font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .btn-primary { background: var(--safar-teal); color: #fff; }
 .btn-primary:hover { background: var(--safar-teal-hover); }
 .btn-amber { background: var(--safar-amber); color: #fff; }
 .btn-outline { background: var(--safar-surface); border-color: var(--safar-border); color: var(--safar-ink); }
 .btn-danger { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
 
-.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; }
 .badge-approved, .badge-paid, .badge-confirmed { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
 .badge-boarding, .badge-announced { background: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; }
 .badge-locked, .badge-delayed, .badge-pending { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
@@ -78,10 +89,12 @@ body { background: var(--safar-bg); color: var(--safar-ink); line-height: 1.5; }
 
 /* Responsive Table (Modern Web Guidance) */
 .table-wrapper { overflow: auto; max-inline-size: 100%; container-type: inline-size; background: var(--safar-surface); border: 1px solid var(--safar-border); border-radius: 8px; }
-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.88rem; }
-thead { position: sticky; inset-block-start: 0; z-index: 1; background: #F1F5F9; }
-th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--safar-border); }
-th { font-weight: 700; color: var(--safar-ink); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+thead { position: sticky; inset-block-start: 0; z-index: 1; background: var(--safar-bg); }
+th, td { height: 44px; padding: 8px 16px; text-align: left; border-bottom: 1px solid var(--safar-border); }
+th { font-weight: 500; color: var(--safar-muted); font-size: 12px; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+td.mono { font-size: 13px; white-space: nowrap; }
 tbody tr:hover { background: #F8FAFC; }
 
 /* Forms & Validation (:user-invalid) */

@@ -50,7 +50,7 @@ export function AppRoutes() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<DashboardPage regionalManagers={regionalManagers} routes={routes} />} />
+          <Route index element={<DashboardPage lang={lang} />} />
           <Route
             path="regional-managers"
             element={
