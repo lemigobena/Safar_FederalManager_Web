@@ -1,37 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { fetchNationalOverview } from '../api/overview.api';
+import { LoadStatus } from '../components/LoadStatus';
+import { useLoad } from '../hooks/useLoad';
 import { TRANSLATIONS } from '../i18n/translations';
-import type { Language, NationalOverview } from '../types';
+import type { Language } from '../types';
 import { formatLongDate } from '../utils/format';
 import { NationalOverviewPage } from './NationalOverviewPage';
-
-type LoadState =
-  | { phase: 'loading' }
-  | { phase: 'failed' }
-  | { phase: 'ready'; overview: NationalOverview };
 
 /** Loads the national figures and shows NationalOverviewPage once they arrive. */
 export function DashboardPage({ lang }: { lang: Language }) {
   const t = TRANSLATIONS[lang].overview;
-  const [state, setState] = useState<LoadState>({ phase: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+  const { state, retry } = useLoad(fetchNationalOverview);
   const [today] = useState(() => new Date());
-
-  useEffect(() => {
-    let active = true;
-    fetchNationalOverview().then(
-      (overview) => active && setState({ phase: 'ready', overview }),
-      () => active && setState({ phase: 'failed' }),
-    );
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
-
-  const retry = () => {
-    setState({ phase: 'loading' });
-    setAttempt((n) => n + 1);
-  };
 
   return (
     <div>
@@ -44,14 +24,11 @@ export function DashboardPage({ lang }: { lang: Language }) {
         </div>
       </div>
 
-      {state.phase === 'loading' && <p className="card state-message" role="status">{t.loading}</p>}
-      {state.phase === 'failed' && (
-        <div className="card state-message" role="alert">
-          <p>{t.loadFailed}</p>
-          <button type="button" className="btn btn-outline" onClick={retry}>{t.retry}</button>
-        </div>
+      {state.phase === 'ready' ? (
+        <NationalOverviewPage overview={state.data} lang={lang} />
+      ) : (
+        <LoadStatus phase={state.phase} lang={lang} onRetry={retry} />
       )}
-      {state.phase === 'ready' && <NationalOverviewPage overview={state.overview} lang={lang} />}
     </div>
   );
 }

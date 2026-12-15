@@ -16,6 +16,14 @@ export interface Translations {
     flagged: string;
     audit: string;
   };
+  common: {
+    loading: string;
+    loadFailed: string;
+    retry: string;
+    cancel: string;
+    saving: string;
+    saveFailed: string;
+  };
   login: {
     portal: string;
     taglineLine1: string;
@@ -57,9 +65,6 @@ export interface Translations {
     departed: string;
     status: string;
     empty: string;
-    loading: string;
-    loadFailed: string;
-    retry: string;
   };
   status: Record<ActivityStatus, string>;
 }
@@ -84,6 +89,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       reports: 'Ministry Reports',
       flagged: 'Flagged Trips',
       audit: 'Audit Log',
+    },
+    common: {
+      loading: 'Loading…',
+      loadFailed: 'This page could not be loaded.',
+      retry: 'Try again',
+      cancel: 'Cancel',
+      saving: 'Saving…',
+      saveFailed: 'The change could not be saved. Try again.',
     },
     login: {
       portal: 'Federal Manager Portal',
@@ -128,9 +141,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       departed: 'Departed',
       status: 'Status',
       empty: 'No departures have been recorded today.',
-      loading: 'Loading national overview…',
-      loadFailed: 'The national overview could not be loaded.',
-      retry: 'Try again',
     },
     status: {
       Announced: 'Announced',
@@ -164,6 +174,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       reports: 'የሚኒስቴር ሪፖርቶች',
       flagged: 'ምልክት የተደረገባቸው ጉዞዎች',
       audit: 'የኦዲት መዝገብ',
+    },
+    common: {
+      loading: 'በመጫን ላይ…',
+      loadFailed: 'ይህን ገጽ መጫን አልተቻለም።',
+      retry: 'እንደገና ሞክር',
+      cancel: 'ሰርዝ',
+      saving: 'በማስቀመጥ ላይ…',
+      saveFailed: 'ለውጡን ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።',
     },
     login: {
       portal: 'የፌዴራል ሥራ አስኪያጅ ፖርታል',
@@ -206,9 +224,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       departed: 'የተነሳበት',
       status: 'ሁኔታ',
       empty: 'ዛሬ ምንም መነሻ አልተመዘገበም።',
-      loading: 'ብሔራዊ እይታው በመጫን ላይ…',
-      loadFailed: 'ብሔራዊ እይታውን መጫን አልተቻለም።',
-      retry: 'እንደገና ሞክር',
     },
     status: {
       Announced: 'ታውጇል',
@@ -242,6 +257,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       reports: 'Gabaasota Ministeeraa',
       flagged: 'Imala Mallatteeffaman',
       audit: 'Galmee Odiitii',
+    },
+    common: {
+      loading: "Fe'amaa jira…",
+      loadFailed: "Fuula kana fe'uun hin danda'amne.",
+      retry: "Irra deebi'ii yaali",
+      cancel: 'Dhiisi',
+      saving: "Olkaa'amaa jira…",
+      saveFailed: "Jijjiirama olkaa'uun hin danda'amne. Irra deebi'aa yaalaa.",
     },
     login: {
       portal: 'Poortaalii Hogganaa Federaalaa',
@@ -286,9 +309,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       departed: "Sa'aatii ka'umsaa",
       status: 'Haala',
       empty: "Har'a ka'umsi galmaa'e hin jiru.",
-      loading: "Ilaalchi biyyaalessaa fe'amaa jira…",
-      loadFailed: "Ilaalcha biyyaalessaa fe'uun hin danda'amne.",
-      retry: "Irra deebi'ii yaali",
     },
     status: {
       Announced: 'Beeksifame',
