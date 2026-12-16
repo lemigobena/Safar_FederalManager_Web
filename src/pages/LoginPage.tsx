@@ -3,6 +3,7 @@ import { loginFederalManager, type LoginFailure } from '../api/auth.api';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { FederalUser, Language } from '../types';
+import { isEmail } from '../utils/validation';
 
 interface LoginPageProps {
   lang: Language;
@@ -13,11 +14,9 @@ interface LoginPageProps {
 type EmailError = 'emailRequired' | 'emailInvalid';
 type FormError = LoginFailure | { code: 'UNAVAILABLE' };
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 function validateEmail(email: string): EmailError | null {
   if (!email.trim()) return 'emailRequired';
-  return EMAIL_PATTERN.test(email.trim()) ? null : 'emailInvalid';
+  return isEmail(email) ? null : 'emailInvalid';
 }
 
 export function LoginPage({ lang, onLangChange, onLogin }: LoginPageProps) {

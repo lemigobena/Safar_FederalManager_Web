@@ -66,6 +66,77 @@ export interface Translations {
     status: string;
     empty: string;
   };
+  managers: {
+    title: string;
+    subtitle: string;
+    counts: (total: number, active: number, deactivated: number) => string;
+    register: string;
+    tableTitle: string;
+    tableSubtitle: string;
+    name: string;
+    region: string;
+    phone: string;
+    status: string;
+    actions: string;
+    active: string;
+    deactivated: string;
+    deactivate: string;
+    restore: string;
+    empty: string;
+    awaitingTitle: string;
+    awaitingSubtitle: string;
+    awaitingNone: string;
+    registerTitle: string;
+    registerSubtitle: string;
+    fullName: string;
+    phoneLabel: string;
+    email: string;
+    chooseRegion: string;
+    preferredLanguage: string;
+    passwordHint: string;
+    nameRequired: string;
+    phoneInvalid: string;
+    phoneTaken: string;
+    emailInvalid: string;
+    emailTaken: string;
+    regionRequired: string;
+    regionTaken: (region: string) => string;
+    deactivateTitle: (name: string) => string;
+    roleAndRegion: (region: string) => string;
+    deactivateText: (region: string) => string;
+    deactivateNote: string;
+    registered: (name: string, region: string) => string;
+    deactivatedNotice: (name: string, region: string) => string;
+    restoredNotice: (name: string, region: string) => string;
+  };
+  fares: {
+    title: string;
+    subtitle: string;
+    banner: string;
+    tableTitle: string;
+    tableSubtitle: string;
+    route: string;
+    stops: string;
+    officialFare: string;
+    lastChanged: string;
+    changedBy: string;
+    actions: string;
+    edit: string;
+    empty: string;
+    editTitle: string;
+    stopCount: (stops: number) => string;
+    currentFare: string;
+    newFare: string;
+    reason: string;
+    warningIntro: string;
+    warningEntry: (change: string) => string;
+    save: string;
+    fareInvalid: string;
+    fareTooHigh: (max: string) => string;
+    fareUnchanged: string;
+    reasonRequired: string;
+    updated: (route: string) => string;
+  };
   status: Record<ActivityStatus, string>;
 }
 
@@ -141,6 +212,80 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       departed: 'Departed',
       status: 'Status',
       empty: 'No departures have been recorded today.',
+    },
+    managers: {
+      title: 'Regional Manager Accounts',
+      subtitle: 'The Federal Manager registers and deactivates one tier below only — never a Station Manager',
+      counts: (total, active, deactivated) =>
+        `${total} ${total === 1 ? 'account' : 'accounts'} · ${active} active · ${deactivated} deactivated`,
+      register: 'Register regional manager',
+      tableTitle: 'Accounts one tier below',
+      tableSubtitle: 'Every registration and deactivation is written to Audit_Logs',
+      name: 'Regional Manager',
+      region: 'Region / City Administration',
+      phone: 'Phone',
+      status: 'Status',
+      actions: 'Actions',
+      active: 'Active',
+      deactivated: 'Deactivated',
+      deactivate: 'Deactivate',
+      restore: 'Restore',
+      empty: 'No Regional Managers have been registered yet.',
+      awaitingTitle: 'Regions awaiting a Regional Manager',
+      awaitingSubtitle: 'No account exists one tier below for these jurisdictions — national reports exclude them',
+      awaitingNone: 'Every region has a Regional Manager account.',
+      registerTitle: 'Register Regional Manager',
+      registerSubtitle: 'Creates an account one tier below',
+      fullName: 'Full name',
+      phoneLabel: 'Phone (E.164)',
+      email: 'Email',
+      chooseRegion: 'Choose a region',
+      preferredLanguage: 'Preferred language',
+      passwordHint: 'No password is set here — the invitee creates one on first sign-in.',
+      nameRequired: 'Enter the full name.',
+      phoneInvalid: 'Enter an Ethiopian mobile number, such as +251914338756.',
+      phoneTaken: 'A user with this phone already exists. Phone must be unique per user.',
+      emailInvalid: 'Enter a valid email address, such as name@mol.gov.et.',
+      emailTaken: 'A user with this email already exists. Email must be unique per user.',
+      regionRequired: 'Choose a region.',
+      regionTaken: (region) => `${region} already has an active Regional Manager.`,
+      deactivateTitle: (name) => `Deactivate ${name}?`,
+      roleAndRegion: (region) => `Regional Manager · ${region}`,
+      deactivateText: (region) =>
+        `${region} will have no active Regional Manager until a replacement is registered. Station Managers in the region keep their accounts and continue working.`,
+      deactivateNote:
+        'Soft delete — the account and its audit history are preserved. The account can be restored later.',
+      registered: (name, region) => `Regional Manager registered — ${name}, ${region}`,
+      deactivatedNotice: (name, region) => `Regional Manager deactivated — ${name}, ${region}`,
+      restoredNotice: (name, region) => `Regional Manager restored — ${name}, ${region}`,
+    },
+    fares: {
+      title: 'Official Fares',
+      subtitle: 'Fares are set by the Federal Manager only — no other role may override them',
+      banner: 'Every fare change writes an UPDATE entry to Audit_Logs, preserving the previous value.',
+      tableTitle: 'Official fare editor',
+      tableSubtitle: 'Route fares in ETB — read-only for every other role',
+      route: 'Route',
+      stops: 'Stops',
+      officialFare: 'Official fare',
+      lastChanged: 'Last changed',
+      changedBy: 'Changed by',
+      actions: 'Actions',
+      edit: 'Edit fare',
+      empty: 'No official routes have been set up yet.',
+      editTitle: 'Edit official fare',
+      stopCount: (stops) => `${stops} ${stops === 1 ? 'stop' : 'stops'}`,
+      currentFare: 'Current fare',
+      newFare: 'New fare (ETB)',
+      reason: 'Reason for change (required)',
+      warningIntro: 'This change is appended to Audit_Logs as',
+      warningEntry: (change) => `${change} and can never be edited or deleted.`,
+      save: 'Save new fare',
+      fareInvalid: 'Enter a fare above 0 ETB with at most two decimals, such as 465.00.',
+      fareTooHigh: (max) => `Enter a fare of ${max} or less.`,
+      fareUnchanged: 'The new fare is the same as the current fare.',
+      reasonRequired: 'Enter the reason for this change.',
+      updated: (route) => `Official fare updated — ${route}`,
     },
     status: {
       Announced: 'Announced',
@@ -224,6 +369,78 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       departed: 'የተነሳበት',
       status: 'ሁኔታ',
       empty: 'ዛሬ ምንም መነሻ አልተመዘገበም።',
+    },
+    managers: {
+      title: 'የክልል ሥራ አስኪያጅ መለያዎች',
+      subtitle: 'የፌዴራል ሥራ አስኪያጅ የሚመዘግበውና የሚያቦዝነው አንድ ደረጃ ዝቅ ያለውን ብቻ ነው — የመናኸሪያ ሥራ አስኪያጅን በፍጹም አይደለም',
+      counts: (total, active, deactivated) => `${total} መለያዎች · ${active} ንቁ · ${deactivated} የቦዘኑ`,
+      register: 'የክልል ሥራ አስኪያጅ መዝግብ',
+      tableTitle: 'አንድ ደረጃ ዝቅ ያሉ መለያዎች',
+      tableSubtitle: 'እያንዳንዱ ምዝገባና ማቦዘን በAudit_Logs ላይ ይመዘገባል',
+      name: 'የክልል ሥራ አስኪያጅ',
+      region: 'ክልል / የከተማ አስተዳደር',
+      phone: 'ስልክ',
+      status: 'ሁኔታ',
+      actions: 'እርምጃዎች',
+      active: 'ንቁ',
+      deactivated: 'የቦዘነ',
+      deactivate: 'አቦዝን',
+      restore: 'መልስ',
+      empty: 'እስካሁን የተመዘገበ የክልል ሥራ አስኪያጅ የለም።',
+      awaitingTitle: 'የክልል ሥራ አስኪያጅ የሚጠብቁ ክልሎች',
+      awaitingSubtitle: 'ለእነዚህ ክልሎች መለያ የለም — ብሔራዊ ሪፖርቶች አያካትቷቸውም',
+      awaitingNone: 'ሁሉም ክልሎች የክልል ሥራ አስኪያጅ መለያ አላቸው።',
+      registerTitle: 'የክልል ሥራ አስኪያጅ መዝግብ',
+      registerSubtitle: 'አንድ ደረጃ ዝቅ ያለ መለያ ይፈጥራል',
+      fullName: 'ሙሉ ስም',
+      phoneLabel: 'ስልክ (E.164)',
+      email: 'ኢሜይል',
+      chooseRegion: 'ክልል ይምረጡ',
+      preferredLanguage: 'ተመራጭ ቋንቋ',
+      passwordHint: 'እዚህ የይለፍ ቃል አይቀመጥም — ተጋባዡ ለመጀመሪያ ጊዜ ሲገባ ይፈጥራል።',
+      nameRequired: 'ሙሉ ስም ያስገቡ።',
+      phoneInvalid: 'የኢትዮጵያ ሞባይል ቁጥር ያስገቡ፣ ለምሳሌ +251914338756።',
+      phoneTaken: 'በዚህ ስልክ የተመዘገበ ተጠቃሚ አለ። ስልክ ለእያንዳንዱ ተጠቃሚ ልዩ መሆን አለበት።',
+      emailInvalid: 'ትክክለኛ የኢሜይል አድራሻ ያስገቡ፣ ለምሳሌ name@mol.gov.et።',
+      emailTaken: 'በዚህ ኢሜይል የተመዘገበ ተጠቃሚ አለ። ኢሜይል ለእያንዳንዱ ተጠቃሚ ልዩ መሆን አለበት።',
+      regionRequired: 'ክልል ይምረጡ።',
+      regionTaken: (region) => `${region} ንቁ የክልል ሥራ አስኪያጅ አለው።`,
+      deactivateTitle: (name) => `${name} ይቦዝን?`,
+      roleAndRegion: (region) => `የክልል ሥራ አስኪያጅ · ${region}`,
+      deactivateText: (region) =>
+        `ምትክ እስኪመዘገብ ድረስ ${region} ንቁ የክልል ሥራ አስኪያጅ አይኖረውም። በክልሉ ያሉ የመናኸሪያ ሥራ አስኪያጆች መለያቸውን ይዘው ሥራቸውን ይቀጥላሉ።`,
+      deactivateNote: 'መለያውና የኦዲት ታሪኩ ይጠበቃሉ። መለያው በኋላ ሊመለስ ይችላል።',
+      registered: (name, region) => `የክልል ሥራ አስኪያጅ ተመዝግቧል — ${name}, ${region}`,
+      deactivatedNotice: (name, region) => `የክልል ሥራ አስኪያጅ ቦዝኗል — ${name}, ${region}`,
+      restoredNotice: (name, region) => `የክልል ሥራ አስኪያጅ ተመልሷል — ${name}, ${region}`,
+    },
+    fares: {
+      title: 'ኦፊሴላዊ ታሪፎች',
+      subtitle: 'ታሪፍ የሚወስነው የፌዴራል ሥራ አስኪያጅ ብቻ ነው — ሌላ ሚና ሊቀይረው አይችልም',
+      banner: 'እያንዳንዱ የታሪፍ ለውጥ የቀድሞውን ዋጋ ጠብቆ በAudit_Logs ላይ የUPDATE መዝገብ ይጽፋል።',
+      tableTitle: 'የኦፊሴላዊ ታሪፍ ማስተካከያ',
+      tableSubtitle: 'የመስመር ታሪፎች በETB — ለሌሎች ሚናዎች ለንባብ ብቻ',
+      route: 'መስመር',
+      stops: 'ማቆሚያዎች',
+      officialFare: 'ኦፊሴላዊ ታሪፍ',
+      lastChanged: 'መጨረሻ የተቀየረው',
+      changedBy: 'የቀየረው',
+      actions: 'እርምጃዎች',
+      edit: 'ታሪፍ አስተካክል',
+      empty: 'እስካሁን የተዘጋጀ ኦፊሴላዊ መስመር የለም።',
+      editTitle: 'ኦፊሴላዊ ታሪፍ አስተካክል',
+      stopCount: (stops) => `${stops} ማቆሚያ`,
+      currentFare: 'የአሁኑ ታሪፍ',
+      newFare: 'አዲስ ታሪፍ (ETB)',
+      reason: 'የለውጡ ምክንያት (ያስፈልጋል)',
+      warningIntro: 'ይህ ለውጥ በAudit_Logs ላይ የሚመዘገበው እንዲህ ነው፦',
+      warningEntry: (change) => `${change} — ሊስተካከልም ሆነ ሊሰረዝ አይችልም።`,
+      save: 'አዲሱን ታሪፍ አስቀምጥ',
+      fareInvalid: 'ከ0 ETB በላይ የሆነ፣ ቢበዛ ሁለት አስርዮሽ ያለው ታሪፍ ያስገቡ፣ ለምሳሌ 465.00።',
+      fareTooHigh: (max) => `${max} ወይም ከዚያ በታች የሆነ ታሪፍ ያስገቡ።`,
+      fareUnchanged: 'አዲሱ ታሪፍ ከአሁኑ ጋር ተመሳሳይ ነው።',
+      reasonRequired: 'የዚህን ለውጥ ምክንያት ያስገቡ።',
+      updated: (route) => `ኦፊሴላዊ ታሪፍ ተቀይሯል — ${route}`,
     },
     status: {
       Announced: 'ታውጇል',
@@ -309,6 +526,78 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       departed: "Sa'aatii ka'umsaa",
       status: 'Haala',
       empty: "Har'a ka'umsi galmaa'e hin jiru.",
+    },
+    managers: {
+      title: 'Herregoota Hoggantoota Naannoo',
+      subtitle: 'Hogganaan Federaalaa sadarkaa tokko gadi qofa galmeessa, hojii irraas dhaaba — Hogganaa Buufataa gonkumaa miti',
+      counts: (total, active, deactivated) => `Herrega ${total} · ${active} hojii irra · ${deactivated} dhaabbate`,
+      register: 'Hogganaa naannoo galmeessi',
+      tableTitle: 'Herregoota sadarkaa tokko gadii',
+      tableSubtitle: 'Galmeen fi dhaabuun hundi Audit_Logs keessatti barreeffama',
+      name: 'Hogganaa Naannoo',
+      region: 'Naannoo / Bulchiinsa Magaalaa',
+      phone: 'Bilbila',
+      status: 'Haala',
+      actions: 'Tarkaanfiiwwan',
+      active: 'Hojii irra',
+      deactivated: 'Dhaabbate',
+      deactivate: 'Dhaabi',
+      restore: 'Deebisi',
+      empty: "Hanga ammaatti Hogganaan Naannoo galmaa'e hin jiru.",
+      awaitingTitle: 'Naannolee Hogganaa Naannoo eeggatan',
+      awaitingSubtitle: 'Naannolee kanaaf herregni hin jiru — gabaasni biyyaalessaa isaan hin dabalatu',
+      awaitingNone: 'Naannoon hundi herrega Hogganaa Naannoo qaba.',
+      registerTitle: 'Hogganaa Naannoo Galmeessi',
+      registerSubtitle: 'Herrega sadarkaa tokko gadii uuma',
+      fullName: 'Maqaa guutuu',
+      phoneLabel: 'Bilbila (E.164)',
+      email: 'Imeelii',
+      chooseRegion: 'Naannoo filadhaa',
+      preferredLanguage: 'Afaan filatamaa',
+      passwordHint: "Jechi darbii asitti hin kaa'amu — afeeramaan yeroo jalqabaaf seenu uumata.",
+      nameRequired: 'Maqaa guutuu galchaa.',
+      phoneInvalid: 'Lakkoofsa bilbilaa Itoophiyaa galchaa, fakkeenyaaf +251914338756.',
+      phoneTaken: "Fayyadamaan bilbila kana qabu jira. Bilbilli fayyadamaa hundaaf adda ta'uu qaba.",
+      emailInvalid: 'Teessoo imeelii sirrii galchaa, fakkeenyaaf name@mol.gov.et.',
+      emailTaken: "Fayyadamaan imeelii kana qabu jira. Imeeliin fayyadamaa hundaaf adda ta'uu qaba.",
+      regionRequired: 'Naannoo filadhaa.',
+      regionTaken: (region) => `${region} Hogganaa Naannoo hojii irra jiru qaba.`,
+      deactivateTitle: (name) => `${name} hojii irraa dhaabamuu?`,
+      roleAndRegion: (region) => `Hogganaa Naannoo · ${region}`,
+      deactivateText: (region) =>
+        `Hanga bakka bu'aan galmaa'utti ${region} Hogganaa Naannoo hojii irra jiru hin qabaatu. Hoggantoonni Buufataa naannichaa herrega isaanii qabatanii hojii itti fufu.`,
+      deactivateNote: "Herregni fi seenaan odiitii isaa ni eegama. Herregni booda deebi'uu danda'a.",
+      registered: (name, region) => `Hogganaan Naannoo galmaa'eera — ${name}, ${region}`,
+      deactivatedNotice: (name, region) => `Hogganaan Naannoo dhaabbateera — ${name}, ${region}`,
+      restoredNotice: (name, region) => `Hogganaan Naannoo deebi'eera — ${name}, ${region}`,
+    },
+    fares: {
+      title: 'Taarifa Idilee',
+      subtitle: "Taarifa kan murteessu Hogganaa Federaalaa qofa — gaheen biraa jijjiiruu hin danda'u",
+      banner: 'Jijjiiramni taarifaa hundi gatii duraanii eegee galmee UPDATE Audit_Logs keessatti barreessa.',
+      tableTitle: 'Gulaaltuu taarifa idilee',
+      tableSubtitle: 'Taarifa daandii ETBn — gahee biroo hundaaf dubbisuu qofa',
+      route: 'Daandii',
+      stops: 'Dhaabbii',
+      officialFare: 'Taarifa idilee',
+      lastChanged: 'Yeroo dhumaa jijjiirame',
+      changedBy: 'Kan jijjiire',
+      actions: 'Tarkaanfiiwwan',
+      edit: 'Taarifa gulaali',
+      empty: 'Hanga ammaatti daandiin idilee hin qophoofne.',
+      editTitle: 'Taarifa idilee gulaali',
+      stopCount: (stops) => `Dhaabbii ${stops}`,
+      currentFare: 'Taarifa ammaa',
+      newFare: 'Taarifa haaraa (ETB)',
+      reason: 'Sababa jijjiiramaa (dirqama)',
+      warningIntro: "Jijjiiramni kun Audit_Logs keessatti akkanatti galmaa'a:",
+      warningEntry: (change) => `${change} — gulaaluunis haquunis hin danda'amu.`,
+      save: "Taarifa haaraa olkaa'i",
+      fareInvalid: 'Taarifa 0 ETB ol, desimaalii lama hin caalle galchaa, fakkeenyaaf 465.00.',
+      fareTooHigh: (max) => `Taarifa ${max} yookaan isaa gadi galchaa.`,
+      fareUnchanged: 'Taarifni haaraan taarifa ammaa wajjin tokko.',
+      reasonRequired: 'Sababa jijjiirama kanaa galchaa.',
+      updated: (route) => `Taarifni idilee jijjiirameera — ${route}`,
     },
     status: {
       Announced: 'Beeksifame',

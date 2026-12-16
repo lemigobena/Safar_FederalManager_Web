@@ -5,6 +5,10 @@ export function formatCount(value: number): string {
   return value.toLocaleString('en-US');
 }
 
+export function formatEtb(value: number): string {
+  return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 /** Shortens large ETB totals for KPI cards, e.g. 2,460,000 becomes 2.46M. */
 export function formatCompactEtb(value: number): string {
   if (value < 1_000_000) return formatCount(value);
