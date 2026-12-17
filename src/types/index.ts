@@ -3,17 +3,23 @@ export type Language = 'EN' | 'AM' | 'AO';
 export interface RegionalManagerAccount {
   id: string;
   name: string;
+  phone: string;
   email: string;
   region: string;
-  stationsCount: number;
+  preferredLang: Language;
+  isActive: boolean;
 }
+
+export type RegionalManagerInput = Omit<RegionalManagerAccount, 'id' | 'isActive'>;
 
 export interface OfficialRoute {
   id: string;
   origin: string;
   destination: string;
+  stops: number;
   officialFareEtb: number;
-  distanceKm: number;
+  lastChanged: string;
+  changedBy: string;
 }
 
 export interface AuditEntry {

@@ -1,54 +1,171 @@
-import { useState, type FormEvent } from 'react';
-import type { RegionalManagerAccount } from '../types';
+import { useState } from 'react';
+import { fetchRegionalManagers, setRegionalManagerActive } from '../api/regions.api';
+import { AuditNotice } from '../components/AuditNotice';
+import { DeactivateManagerModal } from '../components/DeactivateManagerModal';
+import { LoadStatus } from '../components/LoadStatus';
+import { RegisterManagerModal } from '../components/RegisterManagerModal';
+import { useLoad } from '../hooks/useLoad';
+import { TRANSLATIONS } from '../i18n/translations';
+import type { Language, RegionalManagerAccount } from '../types';
 
 interface RegionalManagersPageProps {
-  regionalManagers: RegionalManagerAccount[];
-  onAddRegionalManager: (rm: Omit<RegionalManagerAccount, 'id' | 'stationsCount'>) => void;
+  lang: Language;
+  actorName: string;
 }
 
-export function RegionalManagersPage({ regionalManagers, onAddRegionalManager }: RegionalManagersPageProps) {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [region, setRegion] = useState('');
+type Change = 'registered' | 'deactivatedNotice' | 'restoredNotice';
+type Notice =
+  | { kind: 'saved'; change: Change; manager: RegionalManagerAccount }
+  | { kind: 'regionTaken'; region: string }
+  | { kind: 'saveFailed' };
 
-  const handleAdd = (e: FormEvent) => {
-    e.preventDefault();
-    onAddRegionalManager({ name, email, region });
-    setName(''); setEmail(''); setRegion('');
+const AUDIT_ACTION: Record<Change, string> = {
+  registered: 'CREATE',
+  deactivatedNotice: 'DEACTIVATE',
+  restoredNotice: 'RESTORE',
+};
+
+export function RegionalManagersPage({ lang, actorName }: RegionalManagersPageProps) {
+  const { managers: t, common } = TRANSLATIONS[lang];
+  const { state, retry, refresh } = useLoad(fetchRegionalManagers);
+  const [registering, setRegistering] = useState(false);
+  const [deactivating, setDeactivating] = useState<RegionalManagerAccount | null>(null);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+
+  const handleSaved = (change: Change, manager: RegionalManagerAccount) => {
+    setRegistering(false);
+    setDeactivating(null);
+    setNotice({ kind: 'saved', change, manager });
+    refresh();
   };
+
+  const handleRestore = async (manager: RegionalManagerAccount) => {
+    setRestoringId(manager.id);
+    try {
+      const result = await setRegionalManagerActive(manager.id, true);
+      if (result.ok) handleSaved('restoredNotice', manager);
+      else setNotice({ kind: 'regionTaken', region: manager.region });
+    } catch {
+      setNotice({ kind: 'saveFailed' });
+    }
+    setRestoringId(null);
+  };
+
+  const header = (
+    <div className="page-header">
+      <div>
+        <h1 className="page-title">{t.title}</h1>
+        <p className="page-subtitle">{t.subtitle}</p>
+      </div>
+    </div>
+  );
+
+  if (state.phase !== 'ready') {
+    return (
+      <div>
+        {header}
+        <LoadStatus phase={state.phase} lang={lang} onRetry={retry} />
+      </div>
+    );
+  }
+
+  const { managers, regions } = state.data;
+  const active = managers.filter((m) => m.isActive);
+  const deactivated = managers.filter((m) => !m.isActive);
+  const awaiting = regions.filter((region) => !managers.some((m) => m.region === region));
 
   return (
     <div>
-      <div className="page-header">
-        <h1 className="page-title">Regional Managers</h1>
+      {header}
+
+      {notice?.kind === 'saved' && (
+        <AuditNotice
+          message={t[notice.change](notice.manager.name, notice.manager.region)}
+          entry={`Audit_Logs · ${AUDIT_ACTION[notice.change]} · Users / ${notice.manager.id} · actor ${actorName} · Web`}
+        />
+      )}
+      {notice?.kind === 'regionTaken' && <p className="error-notice" role="alert">{t.regionTaken(notice.region)}</p>}
+      {notice?.kind === 'saveFailed' && <p className="error-notice" role="alert">{common.saveFailed}</p>}
+
+      <div className="page-toolbar">
+        <p>{t.counts(managers.length, active.length, deactivated.length)}</p>
+        <button type="button" className="btn btn-primary" onClick={() => setRegistering(true)}>{t.register}</button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: 20, marginBottom: 24, alignItems: 'start' }}>
-        <form className="card" onSubmit={handleAdd}>
-          <h2 style={{ fontSize: '1rem', marginBottom: 12 }}>Register Regional Manager</h2>
-          <div className="form-group"><label htmlFor="rm-n">Full Name</label><input id="rm-n" required value={name} onChange={(e) => setName(e.target.value)} /></div>
-          <div className="form-group"><label htmlFor="rm-e">Email</label><input id="rm-e" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-          <div className="form-group"><label htmlFor="rm-r">Region</label><input id="rm-r" required value={region} onChange={(e) => setRegion(e.target.value)} /></div>
-          <button type="submit" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>Create Regional Manager</button>
-        </form>
-
-        <div tabIndex={0} role="region" aria-labelledby="rm-cap" className="table-wrapper">
-          <table>
-            <caption id="rm-cap" style={{ textAlign: 'left', padding: '12px 14px', fontWeight: 700 }}>Regional Managers</caption>
-            <thead><tr><th>Name</th><th>Region</th><th>Email</th><th>Stations</th></tr></thead>
-            <tbody>
-              {regionalManagers.map((rm) => (
-                <tr key={rm.id}>
-                  <td><strong>{rm.name}</strong></td>
-                  <td>{rm.region}</td>
-                  <td className="mono">{rm.email}</td>
-                  <td className="tabular">{rm.stationsCount}</td>
+      <section className="card panel" aria-labelledby="managers-title">
+        <h2 id="managers-title" className="panel-title">{t.tableTitle}</h2>
+        <p className="panel-subtitle">{t.tableSubtitle}</p>
+        {managers.length === 0 ? (
+          <p className="state-message">{t.empty}</p>
+        ) : (
+          <div tabIndex={0} role="region" aria-labelledby="managers-title" className="table-wrapper panel-table">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">{t.name}</th>
+                  <th scope="col">{t.region}</th>
+                  <th scope="col">{t.phone}</th>
+                  <th scope="col">{t.status}</th>
+                  <th scope="col"><span className="sr-only">{t.actions}</span></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+              </thead>
+              <tbody>
+                {[...active, ...deactivated].map((m) => (
+                  <tr key={m.id}>
+                    <td>{m.name}</td>
+                    <td>{m.region}</td>
+                    <td className="mono">{m.phone}</td>
+                    <td>
+                      <span className={`badge ${m.isActive ? 'badge-active' : 'badge-deactivated'}`}>
+                        {m.isActive ? t.active : t.deactivated}
+                      </span>
+                    </td>
+                    <td>
+                      {m.isActive ? (
+                        <button type="button" className="btn-link" aria-label={`${t.deactivate}: ${m.name}`} onClick={() => setDeactivating(m)}>
+                          {t.deactivate}
+                        </button>
+                      ) : (
+                        <button type="button" className="btn-link" aria-label={`${t.restore}: ${m.name}`} disabled={restoringId === m.id} onClick={() => handleRestore(m)}>
+                          {t.restore}
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="card panel" aria-labelledby="awaiting-title">
+        <h2 id="awaiting-title" className="panel-title">{t.awaitingTitle}</h2>
+        <p className="panel-subtitle">{awaiting.length > 0 ? t.awaitingSubtitle : t.awaitingNone}</p>
+        {awaiting.length > 0 && (
+          <ul className="region-pills">
+            {awaiting.map((region) => <li key={region}>{region}</li>)}
+          </ul>
+        )}
+      </section>
+
+      {registering && (
+        <RegisterManagerModal
+          regions={regions}
+          lang={lang}
+          onClose={() => setRegistering(false)}
+          onRegistered={(manager) => handleSaved('registered', manager)}
+        />
+      )}
+      {deactivating && (
+        <DeactivateManagerModal
+          manager={deactivating}
+          lang={lang}
+          onClose={() => setDeactivating(null)}
+          onDeactivated={() => handleSaved('deactivatedNotice', deactivating)}
+        />
+      )}
     </div>
   );
 }

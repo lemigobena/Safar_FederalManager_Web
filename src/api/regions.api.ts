@@ -1,14 +1,67 @@
-import type { OfficialRoute, RegionalManagerAccount } from '../types';
+import type { RegionalManagerAccount, RegionalManagerInput } from '../types';
+import { mockDelay } from './client';
 
-export const INITIAL_REGIONAL_MANAGERS: RegionalManagerAccount[] = [
-  { id: 'rm-1', name: 'Chaltu Lemma', email: 'chaltu.rm@safar.gov.et', region: 'Oromia', stationsCount: 14 },
-  { id: 'rm-2', name: 'Tewodros Ayele', email: 'tewodros.rm@safar.gov.et', region: 'Amhara', stationsCount: 11 },
-  { id: 'rm-3', name: 'Selam Yohannes', email: 'selam.rm@safar.gov.et', region: 'Sidama', stationsCount: 6 },
+const REGIONS = [
+  'Oromia',
+  'Amhara',
+  'Sidama',
+  'Addis Ababa City Administration',
+  'Tigray',
+  'Afar',
+  'Somali',
+  'Harari',
+  'Gambela',
 ];
 
-export const INITIAL_OFFICIAL_ROUTES: OfficialRoute[] = [
-  { id: 'rt-101', origin: 'Addis Ababa', destination: 'Hawassa', officialFareEtb: 650, distanceKm: 275 },
-  { id: 'rt-102', origin: 'Addis Ababa', destination: 'Bahir Dar', officialFareEtb: 1200, distanceKm: 565 },
-  { id: 'rt-103', origin: 'Addis Ababa', destination: 'Jimma', officialFareEtb: 780, distanceKm: 352 },
-  { id: 'rt-104', origin: 'Addis Ababa', destination: 'Dire Dawa', officialFareEtb: 1100, distanceKm: 453 },
+let managers: RegionalManagerAccount[] = [
+  { id: 'USR-00112', name: 'Hire Bikila', phone: '+251911430982', email: 'hire.bikila@mol.gov.et', region: 'Oromia', preferredLang: 'AO', isActive: true },
+  { id: 'USR-00118', name: 'Selam Girma', phone: '+251913778204', email: 'selam.girma@mol.gov.et', region: 'Amhara', preferredLang: 'AM', isActive: true },
+  { id: 'USR-00124', name: 'Dawit Alemu', phone: '+251910562318', email: 'dawit.alemu@mol.gov.et', region: 'Sidama', preferredLang: 'AM', isActive: true },
+  { id: 'USR-00097', name: 'Hanna Yosef', phone: '+251911204997', email: 'hanna.yosef@mol.gov.et', region: 'Addis Ababa City Administration', preferredLang: 'AM', isActive: false },
 ];
+let nextUserNumber = 231;
+
+export interface RegionalManagersData {
+  managers: RegionalManagerAccount[];
+  regions: string[];
+}
+
+export type RegistrationConflict = 'phone' | 'email' | 'region';
+
+export type RegistrationResult =
+  | { ok: true; manager: RegionalManagerAccount }
+  | { ok: false; conflicts: RegistrationConflict[] };
+
+export type StatusResult = { ok: true } | { ok: false; conflict: 'region' };
+
+function hasActiveManager(region: string): boolean {
+  return managers.some((m) => m.isActive && m.region === region);
+}
+
+export async function fetchRegionalManagers(): Promise<RegionalManagersData> {
+  await mockDelay();
+  return { managers, regions: REGIONS };
+}
+
+export async function registerRegionalManager(input: RegionalManagerInput): Promise<RegistrationResult> {
+  await mockDelay();
+  const conflicts: RegistrationConflict[] = [];
+  if (managers.some((m) => m.phone === input.phone)) conflicts.push('phone');
+  if (managers.some((m) => m.email.toLowerCase() === input.email.toLowerCase())) conflicts.push('email');
+  if (hasActiveManager(input.region)) conflicts.push('region');
+  if (conflicts.length > 0) return { ok: false, conflicts };
+
+  const manager = { ...input, id: `USR-${String(nextUserNumber++).padStart(5, '0')}`, isActive: true };
+  managers = [...managers, manager];
+  return { ok: true, manager };
+}
+
+/** Deactivation is a soft delete (SRS 3.5), so an account can be restored while its region is free. */
+export async function setRegionalManagerActive(id: string, isActive: boolean): Promise<StatusResult> {
+  await mockDelay();
+  const target = managers.find((m) => m.id === id);
+  if (!target) throw new Error(`Regional Manager ${id} not found`);
+  if (isActive && hasActiveManager(target.region)) return { ok: false, conflict: 'region' };
+  managers = managers.map((m) => (m.id === id ? { ...m, isActive } : m));
+  return { ok: true };
+}
