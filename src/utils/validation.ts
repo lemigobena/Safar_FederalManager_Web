@@ -19,3 +19,11 @@ export function parseFare(value: string): number | null {
   const fare = Number(text.replaceAll(',', ''));
   return fare > 0 ? fare : null;
 }
+
+/** Reads a whole number of stops from 0 to max, or returns null. */
+export function parseStops(value: string, max: number): number | null {
+  const text = value.trim();
+  if (!/^\d{1,4}$/.test(text)) return null;
+  const stops = Number(text);
+  return stops <= max ? stops : null;
+}

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { fetchOfficialRoutes } from '../api/fares.api';
 import { AuditNotice } from '../components/AuditNotice';
-import { EditFareModal } from '../components/EditFareModal';
+import { EditRouteModal } from '../components/EditRouteModal';
 import { LoadStatus } from '../components/LoadStatus';
 import { useLoad } from '../hooks/useLoad';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { Language, OfficialRoute } from '../types';
-import { formatEtb } from '../utils/format';
+import { describeRouteChange, formatEtb } from '../utils/format';
 
 interface OfficialFaresPageProps {
   lang: Language;
@@ -17,12 +17,11 @@ export function OfficialFaresPage({ lang, actorName }: OfficialFaresPageProps) {
   const t = TRANSLATIONS[lang].fares;
   const { state, retry, refresh } = useLoad(fetchOfficialRoutes);
   const [editing, setEditing] = useState<OfficialRoute | null>(null);
-  /** The route as it was before the last saved change, plus its new fare. */
-  const [saved, setSaved] = useState<{ before: OfficialRoute; newFareEtb: number } | null>(null);
+  const [saved, setSaved] = useState<{ before: OfficialRoute; after: OfficialRoute } | null>(null);
 
-  const handleSaved = (before: OfficialRoute, newFareEtb: number) => {
+  const handleSaved = (before: OfficialRoute, after: OfficialRoute) => {
     setEditing(null);
-    setSaved({ before, newFareEtb });
+    setSaved({ before, after });
     refresh();
   };
 
@@ -38,7 +37,7 @@ export function OfficialFaresPage({ lang, actorName }: OfficialFaresPageProps) {
       {saved ? (
         <AuditNotice
           message={t.updated(`${saved.before.origin} – ${saved.before.destination}`)}
-          entry={`Audit_Logs · UPDATE · Routes / ${saved.before.id} · ${formatEtb(saved.before.officialFareEtb)} → ${formatEtb(saved.newFareEtb)} ETB · actor ${actorName} · Web`}
+          entry={`Audit_Logs · UPDATE · Routes / ${saved.before.id} · ${describeRouteChange(saved.before, saved.after, t.stopCount)} · actor ${actorName} · Web`}
         />
       ) : (
         <p className="info-banner">{t.banner}</p>
@@ -88,12 +87,12 @@ export function OfficialFaresPage({ lang, actorName }: OfficialFaresPageProps) {
       )}
 
       {editing && (
-        <EditFareModal
+        <EditRouteModal
           route={editing}
           lang={lang}
           actorName={actorName}
           onClose={() => setEditing(null)}
-          onSaved={(newFareEtb) => handleSaved(editing, newFareEtb)}
+          onSaved={(after) => handleSaved(editing, after)}
         />
       )}
     </div>

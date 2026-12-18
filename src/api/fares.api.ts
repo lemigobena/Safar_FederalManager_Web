@@ -1,8 +1,10 @@
 import type { OfficialRoute } from '../types';
+import { todayInAddisAbaba } from '../utils/dates';
 import { mockDelay } from './client';
 
 /** Guards against typing slips such as 46500 for 465.00. */
 export const MAX_FARE_ETB = 10_000;
+export const MAX_STOPS = 50;
 
 let routes: OfficialRoute[] = [
   { id: 'R-014', origin: 'Addis Ababa', destination: 'Hawassa', stops: 3, officialFareEtb: 420, lastChanged: '2026-12-02', changedBy: 'Abel T.' },
@@ -12,9 +14,10 @@ let routes: OfficialRoute[] = [
   { id: 'R-027', origin: 'Addis Ababa', destination: 'Gondar', stops: 4, officialFareEtb: 890, lastChanged: '2026-11-11', changedBy: 'Abel T.' },
 ];
 
-export interface FareChange {
+export interface RouteChange {
   routeId: string;
-  newFareEtb: number;
+  officialFareEtb: number;
+  stops: number;
   /** Stored with the audit entry once Safar_Backend is connected (API-143). */
   reason: string;
   actorName: string;
@@ -25,11 +28,11 @@ export async function fetchOfficialRoutes(): Promise<OfficialRoute[]> {
   return routes;
 }
 
-export async function updateOfficialFare({ routeId, newFareEtb, actorName }: FareChange): Promise<void> {
+export async function updateOfficialRoute({ routeId, officialFareEtb, stops, actorName }: RouteChange): Promise<OfficialRoute> {
   await mockDelay();
-  if (!routes.some((r) => r.id === routeId)) throw new Error(`Route ${routeId} not found`);
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Addis_Ababa' }).format(new Date());
-  routes = routes.map((r) =>
-    r.id === routeId ? { ...r, officialFareEtb: newFareEtb, lastChanged: today, changedBy: actorName } : r,
-  );
+  const route = routes.find((r) => r.id === routeId);
+  if (!route) throw new Error(`Route ${routeId} not found`);
+  const updated = { ...route, officialFareEtb, stops, lastChanged: todayInAddisAbaba(), changedBy: actorName };
+  routes = routes.map((r) => (r.id === routeId ? updated : r));
+  return updated;
 }

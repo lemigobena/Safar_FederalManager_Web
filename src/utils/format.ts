@@ -1,5 +1,5 @@
 import { LOCALES } from '../i18n/language';
-import type { Language } from '../types';
+import type { Language, OfficialRoute } from '../types';
 
 export function formatCount(value: number): string {
   return value.toLocaleString('en-US');
@@ -7,6 +7,18 @@ export function formatCount(value: number): string {
 
 export function formatEtb(value: number): string {
   return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+type RouteValues = Pick<OfficialRoute, 'officialFareEtb' | 'stops'>;
+
+/** What changed on a route, e.g. "420.00 → 465.00 ETB · 3 stops → 4 stops". Empty when nothing did. */
+export function describeRouteChange(before: RouteValues, after: RouteValues, stopCount: (stops: number) => string): string {
+  const parts: string[] = [];
+  if (before.officialFareEtb !== after.officialFareEtb) {
+    parts.push(`${formatEtb(before.officialFareEtb)} → ${formatEtb(after.officialFareEtb)} ETB`);
+  }
+  if (before.stops !== after.stops) parts.push(`${stopCount(before.stops)} → ${stopCount(after.stops)}`);
+  return parts.join(' · ');
 }
 
 /** Shortens large ETB totals for KPI cards, e.g. 2,460,000 becomes 2.46M. */

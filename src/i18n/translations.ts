@@ -127,13 +127,16 @@ export interface Translations {
     stopCount: (stops: number) => string;
     currentFare: string;
     newFare: string;
+    currentStops: string;
+    newStops: string;
     reason: string;
     warningIntro: string;
     warningEntry: (change: string) => string;
     save: string;
     fareInvalid: string;
     fareTooHigh: (max: string) => string;
-    fareUnchanged: string;
+    stopsInvalid: (max: number) => string;
+    nothingChanged: string;
     reasonRequired: string;
     updated: (route: string) => string;
   };
@@ -262,7 +265,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     fares: {
       title: 'Official Fares',
       subtitle: 'Fares are set by the Federal Manager only — no other role may override them',
-      banner: 'Every fare change writes an UPDATE entry to Audit_Logs, preserving the previous value.',
+      banner: 'Every change to a fare or its stops writes an UPDATE entry to Audit_Logs, preserving the previous value.',
       tableTitle: 'Official fare editor',
       tableSubtitle: 'Route fares in ETB — read-only for every other role',
       route: 'Route',
@@ -271,21 +274,24 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       lastChanged: 'Last changed',
       changedBy: 'Changed by',
       actions: 'Actions',
-      edit: 'Edit fare',
+      edit: 'Edit',
       empty: 'No official routes have been set up yet.',
-      editTitle: 'Edit official fare',
+      editTitle: 'Edit official fare and stops',
       stopCount: (stops) => `${stops} ${stops === 1 ? 'stop' : 'stops'}`,
       currentFare: 'Current fare',
       newFare: 'New fare (ETB)',
+      currentStops: 'Current stops',
+      newStops: 'New number of stops',
       reason: 'Reason for change (required)',
       warningIntro: 'This change is appended to Audit_Logs as',
       warningEntry: (change) => `${change} and can never be edited or deleted.`,
-      save: 'Save new fare',
+      save: 'Save changes',
       fareInvalid: 'Enter a fare above 0 ETB with at most two decimals, such as 465.00.',
       fareTooHigh: (max) => `Enter a fare of ${max} or less.`,
-      fareUnchanged: 'The new fare is the same as the current fare.',
+      stopsInvalid: (max) => `Enter a whole number of stops from 0 to ${max}.`,
+      nothingChanged: 'Change the fare or the number of stops before saving.',
       reasonRequired: 'Enter the reason for this change.',
-      updated: (route) => `Official fare updated — ${route}`,
+      updated: (route) => `Official route updated — ${route}`,
     },
     status: {
       Announced: 'Announced',
@@ -417,7 +423,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     fares: {
       title: 'ኦፊሴላዊ ታሪፎች',
       subtitle: 'ታሪፍ የሚወስነው የፌዴራል ሥራ አስኪያጅ ብቻ ነው — ሌላ ሚና ሊቀይረው አይችልም',
-      banner: 'እያንዳንዱ የታሪፍ ለውጥ የቀድሞውን ዋጋ ጠብቆ በAudit_Logs ላይ የUPDATE መዝገብ ይጽፋል።',
+      banner: 'እያንዳንዱ የታሪፍ ወይም የማቆሚያ ለውጥ የቀድሞውን ዋጋ ጠብቆ በAudit_Logs ላይ የUPDATE መዝገብ ይጽፋል።',
       tableTitle: 'የኦፊሴላዊ ታሪፍ ማስተካከያ',
       tableSubtitle: 'የመስመር ታሪፎች በETB — ለሌሎች ሚናዎች ለንባብ ብቻ',
       route: 'መስመር',
@@ -426,21 +432,24 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       lastChanged: 'መጨረሻ የተቀየረው',
       changedBy: 'የቀየረው',
       actions: 'እርምጃዎች',
-      edit: 'ታሪፍ አስተካክል',
+      edit: 'አስተካክል',
       empty: 'እስካሁን የተዘጋጀ ኦፊሴላዊ መስመር የለም።',
-      editTitle: 'ኦፊሴላዊ ታሪፍ አስተካክል',
+      editTitle: 'ኦፊሴላዊ ታሪፍና ማቆሚያዎችን አስተካክል',
       stopCount: (stops) => `${stops} ማቆሚያ`,
       currentFare: 'የአሁኑ ታሪፍ',
       newFare: 'አዲስ ታሪፍ (ETB)',
+      currentStops: 'የአሁኑ ማቆሚያዎች',
+      newStops: 'አዲስ የማቆሚያ ብዛት',
       reason: 'የለውጡ ምክንያት (ያስፈልጋል)',
       warningIntro: 'ይህ ለውጥ በAudit_Logs ላይ የሚመዘገበው እንዲህ ነው፦',
       warningEntry: (change) => `${change} — ሊስተካከልም ሆነ ሊሰረዝ አይችልም።`,
-      save: 'አዲሱን ታሪፍ አስቀምጥ',
+      save: 'ለውጦችን አስቀምጥ',
       fareInvalid: 'ከ0 ETB በላይ የሆነ፣ ቢበዛ ሁለት አስርዮሽ ያለው ታሪፍ ያስገቡ፣ ለምሳሌ 465.00።',
       fareTooHigh: (max) => `${max} ወይም ከዚያ በታች የሆነ ታሪፍ ያስገቡ።`,
-      fareUnchanged: 'አዲሱ ታሪፍ ከአሁኑ ጋር ተመሳሳይ ነው።',
+      stopsInvalid: (max) => `ከ0 እስከ ${max} ያለ ሙሉ የማቆሚያ ቁጥር ያስገቡ።`,
+      nothingChanged: 'ከማስቀመጥዎ በፊት ታሪፉን ወይም የማቆሚያ ብዛቱን ይቀይሩ።',
       reasonRequired: 'የዚህን ለውጥ ምክንያት ያስገቡ።',
-      updated: (route) => `ኦፊሴላዊ ታሪፍ ተቀይሯል — ${route}`,
+      updated: (route) => `ኦፊሴላዊ መስመር ተቀይሯል — ${route}`,
     },
     status: {
       Announced: 'ታውጇል',
@@ -574,7 +583,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     fares: {
       title: 'Taarifa Idilee',
       subtitle: "Taarifa kan murteessu Hogganaa Federaalaa qofa — gaheen biraa jijjiiruu hin danda'u",
-      banner: 'Jijjiiramni taarifaa hundi gatii duraanii eegee galmee UPDATE Audit_Logs keessatti barreessa.',
+      banner: 'Jijjiiramni taarifaa yookaan dhaabbii hundi gatii duraanii eegee galmee UPDATE Audit_Logs keessatti barreessa.',
       tableTitle: 'Gulaaltuu taarifa idilee',
       tableSubtitle: 'Taarifa daandii ETBn — gahee biroo hundaaf dubbisuu qofa',
       route: 'Daandii',
@@ -583,21 +592,24 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       lastChanged: 'Yeroo dhumaa jijjiirame',
       changedBy: 'Kan jijjiire',
       actions: 'Tarkaanfiiwwan',
-      edit: 'Taarifa gulaali',
+      edit: 'Gulaali',
       empty: 'Hanga ammaatti daandiin idilee hin qophoofne.',
-      editTitle: 'Taarifa idilee gulaali',
+      editTitle: 'Taarifa idilee fi dhaabbii gulaali',
       stopCount: (stops) => `Dhaabbii ${stops}`,
       currentFare: 'Taarifa ammaa',
       newFare: 'Taarifa haaraa (ETB)',
+      currentStops: 'Dhaabbii ammaa',
+      newStops: "Baay'ina dhaabbii haaraa",
       reason: 'Sababa jijjiiramaa (dirqama)',
       warningIntro: "Jijjiiramni kun Audit_Logs keessatti akkanatti galmaa'a:",
       warningEntry: (change) => `${change} — gulaaluunis haquunis hin danda'amu.`,
-      save: "Taarifa haaraa olkaa'i",
+      save: "Jijjiirama olkaa'i",
       fareInvalid: 'Taarifa 0 ETB ol, desimaalii lama hin caalle galchaa, fakkeenyaaf 465.00.',
       fareTooHigh: (max) => `Taarifa ${max} yookaan isaa gadi galchaa.`,
-      fareUnchanged: 'Taarifni haaraan taarifa ammaa wajjin tokko.',
+      stopsInvalid: (max) => `Lakkoofsa guutuu dhaabbii 0 hanga ${max} galchaa.`,
+      nothingChanged: "Olkaa'uu dura taarifa yookaan baay'ina dhaabbii jijjiiraa.",
       reasonRequired: 'Sababa jijjiirama kanaa galchaa.',
-      updated: (route) => `Taarifni idilee jijjiirameera — ${route}`,
+      updated: (route) => `Daandiin idilee jijjiirameera — ${route}`,
     },
     status: {
       Announced: 'Beeksifame',
