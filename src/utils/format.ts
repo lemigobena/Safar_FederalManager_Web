@@ -1,5 +1,6 @@
 import { LOCALES } from '../i18n/language';
 import type { Language, OfficialRoute } from '../types';
+import type { IsoDate } from './dates';
 
 export function formatCount(value: number): string {
   return value.toLocaleString('en-US');
@@ -46,4 +47,17 @@ export function formatLongDate(date: Date, lang: Language): string {
     year: 'numeric',
     timeZone,
   }).format(date);
+}
+
+/** Date range such as "1–7 Dec 2026", or "28 Nov 2026 – 3 Dec 2026" across months. */
+export function formatPeriod(from: IsoDate, to: IsoDate, lang: Language, month: 'short' | 'long' = 'short'): string {
+  // Short Amharic dates put the month first, which would break "1–7"; long ones do not.
+  const monthStyle = lang === 'AM' ? 'long' : month;
+  const format = (date: IsoDate) => (lang === 'AO'
+    ? formatLongDate(new Date(date), lang)
+    : new Intl.DateTimeFormat(`${LOCALES[lang]}-u-ca-gregory`, { day: 'numeric', month: monthStyle, year: 'numeric', timeZone: 'UTC' })
+        .format(new Date(date)));
+  if (from === to) return format(to);
+  if (from.slice(0, 7) === to.slice(0, 7)) return `${Number(from.slice(8))}–${format(to)}`;
+  return `${format(from)} – ${format(to)}`;
 }
