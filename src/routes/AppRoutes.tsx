@@ -53,7 +53,7 @@ export function AppRoutes() {
             element={<RegionalManagersPage lang={lang} actorName={user?.name ?? ''} />}
           />
           <Route path="fares" element={<OfficialFaresPage lang={lang} actorName={user?.name ?? ''} />} />
-          <Route path="reports" element={<MinistryReportsPage />} />
+          <Route path="reports" element={<MinistryReportsPage lang={lang} actorName={user?.name ?? ''} />} />
           <Route path="flagged" element={<FlaggedTripsPage />} />
           <Route path="audit" element={<AuditLogsPage logs={INITIAL_AUDIT_LOGS} />} />
           <Route path="*" element={<Navigate to="/" replace />} />

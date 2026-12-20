@@ -1,6 +1,36 @@
+import type { ReportGrouping, ReportType } from '../api/reports.api';
 import type { ActivityStatus, Language } from '../types';
 
 export type SectionKey = 'national' | 'governance' | 'reports' | 'compliance' | 'audit';
+
+export type ReportColumn =
+  | 'period'
+  | 'station'
+  | 'region'
+  | 'approved'
+  | 'rejected'
+  | 'flagged'
+  | 'route'
+  | 'trips'
+  | 'passengers'
+  | 'occupancy'
+  | 'trip'
+  | 'departed'
+  | 'plate'
+  | 'driver'
+  | 'hour'
+  | 'requested'
+  | 'offered'
+  | 'difference'
+  | 'balance'
+  | 'approvals'
+  | 'averageMinutes'
+  | 'collected'
+  | 'refunded'
+  | 'net'
+  | 'correctedAt'
+  | 'correctedBy'
+  | 'reason';
 
 export interface Translations {
   roleLabel: string;
@@ -139,6 +169,39 @@ export interface Translations {
     nothingChanged: string;
     reasonRequired: string;
     updated: (route: string) => string;
+  };
+  reports: {
+    title: string;
+    subtitle: string;
+    filters: string;
+    period: string;
+    scope: string;
+    national: string;
+    region: string;
+    station: string;
+    allRegions: string;
+    allStations: string;
+    exportNote: string;
+    reportNumber: (n: number) => string;
+    exportCsv: string;
+    exportPdf: string;
+    groupBy: string;
+    grouping: Record<ReportGrouping, string>;
+    noMatch: string;
+    exportFailed: string;
+    emptyTitle: (period: string) => string;
+    emptyText: string;
+    periodTitle: string;
+    periodSubtitle: string;
+    from: string;
+    to: string;
+    apply: string;
+    dateRequired: string;
+    endBeforeStart: string;
+    generated: (date: string, name: string) => string;
+    types: Record<ReportType, { title: string; summary: string }>;
+    columns: Record<ReportColumn, string>;
+    balance: Record<'shortage' | 'oversupply' | 'balanced', string>;
   };
   status: Record<ActivityStatus, string>;
 }
@@ -292,6 +355,96 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       nothingChanged: 'Change the fare or the number of stops before saving.',
       reasonRequired: 'Enter the reason for this change.',
       updated: (route) => `Official route updated — ${route}`,
+    },
+    reports: {
+      title: 'Ministry Reports',
+      subtitle: 'Seven Ministry reports · scoped to the selected period · export to CSV or PDF',
+      filters: 'Report filters',
+      period: 'Period',
+      scope: 'Scope',
+      national: 'National',
+      region: 'Region',
+      station: 'Station',
+      allRegions: 'All regions',
+      allStations: 'All stations',
+      exportNote: 'CSV · PDF export per report',
+      reportNumber: (n) => `Report ${n}`,
+      exportCsv: 'Export CSV',
+      exportPdf: 'Export PDF',
+      groupBy: 'Group departures by',
+      grouping: { day: 'By day', week: 'By week', month: 'By month' },
+      noMatch: 'No records match the selected filters.',
+      exportFailed: 'The report could not be exported. Try again.',
+      emptyTitle: (period) => `No records for ${period}`,
+      emptyText: 'Reports are generated from stored departure records. Choose a wider period or another scope.',
+      periodTitle: 'Choose a period',
+      periodSubtitle: 'All seven reports use these dates',
+      from: 'From',
+      to: 'To',
+      apply: 'Apply period',
+      dateRequired: 'Choose a date.',
+      endBeforeStart: 'The end date must be on or after the start date.',
+      generated: (date, name) => `Generated ${date} by ${name}`,
+      types: {
+        departuresByStation: {
+          title: 'Departures by station & period',
+          summary: 'Approved, rejected and flagged departures per station, per day, week or month.',
+        },
+        departuresByRoute: {
+          title: 'Departures by route',
+          summary: 'Total trips, passengers carried and average seat occupancy per route.',
+        },
+        unapprovedDepartures: {
+          title: 'Unapproved departures',
+          summary: 'Trips flagged for departing without approval, with vehicle, driver and station.',
+        },
+        demandAndSupply: {
+          title: 'Demand & supply by time of day',
+          summary: 'Requested vs. offered seats per route and hour, highlighting shortages.',
+        },
+        approvalTime: {
+          title: 'Approval processing time',
+          summary: 'Average time from boarding to approval per station — monitors admin workload.',
+        },
+        paymentsAndRefunds: {
+          title: 'Payments & refunds',
+          summary: 'Fares collected and refunds issued per route and period.',
+        },
+        recordCorrections: {
+          title: 'Record corrections',
+          summary: 'Post-approval corrections made, showing who made them, when and why.',
+        },
+      },
+      columns: {
+        period: 'Period',
+        station: 'Station',
+        region: 'Region',
+        approved: 'Approved',
+        rejected: 'Rejected',
+        flagged: 'Flagged',
+        route: 'Route',
+        trips: 'Trips',
+        passengers: 'Passengers',
+        occupancy: 'Occupancy (%)',
+        trip: 'Trip',
+        departed: 'Departed',
+        plate: 'Plate',
+        driver: 'Driver NID',
+        hour: 'Hour',
+        requested: 'Seats requested',
+        offered: 'Seats offered',
+        difference: 'Difference',
+        balance: 'Balance',
+        approvals: 'Approvals',
+        averageMinutes: 'Average time (min)',
+        collected: 'Collected (ETB)',
+        refunded: 'Refunded (ETB)',
+        net: 'Net (ETB)',
+        correctedAt: 'Corrected at',
+        correctedBy: 'Corrected by',
+        reason: 'Reason',
+      },
+      balance: { shortage: 'Shortage', oversupply: 'Oversupply', balanced: 'Balanced' },
     },
     status: {
       Announced: 'Announced',
@@ -450,6 +603,96 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       nothingChanged: 'ከማስቀመጥዎ በፊት ታሪፉን ወይም የማቆሚያ ብዛቱን ይቀይሩ።',
       reasonRequired: 'የዚህን ለውጥ ምክንያት ያስገቡ።',
       updated: (route) => `ኦፊሴላዊ መስመር ተቀይሯል — ${route}`,
+    },
+    reports: {
+      title: 'የሚኒስቴር ሪፖርቶች',
+      subtitle: 'ሰባት የሚኒስቴር ሪፖርቶች · በተመረጠው ጊዜ የተወሰኑ · ወደ CSV ወይም PDF ይላኩ',
+      filters: 'የሪፖርት ማጣሪያዎች',
+      period: 'ጊዜ',
+      scope: 'ወሰን',
+      national: 'ብሔራዊ',
+      region: 'ክልል',
+      station: 'መናኸሪያ',
+      allRegions: 'ሁሉም ክልሎች',
+      allStations: 'ሁሉም መናኸሪያዎች',
+      exportNote: 'ለእያንዳንዱ ሪፖርት CSV · PDF',
+      reportNumber: (n) => `ሪፖርት ${n}`,
+      exportCsv: 'CSV አውርድ',
+      exportPdf: 'PDF አውርድ',
+      groupBy: 'ጉዞዎችን መድብ',
+      grouping: { day: 'በቀን', week: 'በሳምንት', month: 'በወር' },
+      noMatch: 'ከተመረጡት ማጣሪያዎች ጋር የሚዛመድ መዝገብ የለም።',
+      exportFailed: 'ሪፖርቱን ማውጣት አልተቻለም። እንደገና ይሞክሩ።',
+      emptyTitle: (period) => `ለ${period} ምንም መዝገብ የለም`,
+      emptyText: 'ሪፖርቶች የሚዘጋጁት ከተቀመጡ የጉዞ መዝገቦች ነው። ሰፋ ያለ ጊዜ ወይም ሌላ ወሰን ይምረጡ።',
+      periodTitle: 'ጊዜ ይምረጡ',
+      periodSubtitle: 'ሰባቱም ሪፖርቶች እነዚህን ቀናት ይጠቀማሉ',
+      from: 'ከ',
+      to: 'እስከ',
+      apply: 'ጊዜውን ተግብር',
+      dateRequired: 'ቀን ይምረጡ።',
+      endBeforeStart: 'የመጨረሻው ቀን ከመጀመሪያው ቀን በፊት መሆን አይችልም።',
+      generated: (date, name) => `${date} በ${name} የተዘጋጀ`,
+      types: {
+        departuresByStation: {
+          title: 'ጉዞዎች በመናኸሪያና በጊዜ',
+          summary: 'በየመናኸሪያው የጸደቁ፣ ውድቅ የተደረጉና ምልክት የተደረገባቸው ጉዞዎች በቀን፣ በሳምንት ወይም በወር።',
+        },
+        departuresByRoute: {
+          title: 'ጉዞዎች በመስመር',
+          summary: 'በየመስመሩ ጠቅላላ ጉዞዎች፣ የተጓጓዙ ተሳፋሪዎችና አማካይ የመቀመጫ አጠቃቀም።',
+        },
+        unapprovedDepartures: {
+          title: 'ያልጸደቁ ጉዞዎች',
+          summary: 'ያለ ፈቃድ በመነሳታቸው ምልክት የተደረገባቸው ጉዞዎች ከተሽከርካሪ፣ ሹፌርና መናኸሪያ ጋር።',
+        },
+        demandAndSupply: {
+          title: 'ፍላጎትና አቅርቦት በሰዓት',
+          summary: 'በመስመርና በሰዓት የተጠየቁና የቀረቡ መቀመጫዎች፣ እጥረቶችን በማሳየት።',
+        },
+        approvalTime: {
+          title: 'የማጽደቂያ ጊዜ',
+          summary: 'በየመናኸሪያው ከመሳፈር እስከ ማጽደቅ ያለው አማካይ ጊዜ።',
+        },
+        paymentsAndRefunds: {
+          title: 'ክፍያዎችና ተመላሾች',
+          summary: 'በመስመርና በጊዜ የተሰበሰቡ ታሪፎችና የተመለሱ ክፍያዎች።',
+        },
+        recordCorrections: {
+          title: 'የመዝገብ እርማቶች',
+          summary: 'ከጸደቀ በኋላ የተደረጉ እርማቶች፦ ማን፣ መቼና ለምን እንዳደረጋቸው።',
+        },
+      },
+      columns: {
+        period: 'ጊዜ',
+        station: 'መናኸሪያ',
+        region: 'ክልል',
+        approved: 'የጸደቁ',
+        rejected: 'ውድቅ የተደረጉ',
+        flagged: 'ምልክት የተደረገባቸው',
+        route: 'መስመር',
+        trips: 'ጉዞዎች',
+        passengers: 'ተሳፋሪዎች',
+        occupancy: 'የመቀመጫ አጠቃቀም (%)',
+        trip: 'ጉዞ',
+        departed: 'የተነሳበት',
+        plate: 'ሰሌዳ',
+        driver: 'የሹፌር መታወቂያ',
+        hour: 'ሰዓት',
+        requested: 'የተጠየቁ መቀመጫዎች',
+        offered: 'የቀረቡ መቀመጫዎች',
+        difference: 'ልዩነት',
+        balance: 'ሚዛን',
+        approvals: 'የጸደቁ ብዛት',
+        averageMinutes: 'አማካይ ጊዜ (ደቂቃ)',
+        collected: 'የተሰበሰበ (ETB)',
+        refunded: 'የተመለሰ (ETB)',
+        net: 'የተጣራ (ETB)',
+        correctedAt: 'የታረመበት',
+        correctedBy: 'ያረመው',
+        reason: 'ምክንያት',
+      },
+      balance: { shortage: 'እጥረት', oversupply: 'ትርፍ አቅርቦት', balanced: 'የተመጣጠነ' },
     },
     status: {
       Announced: 'ታውጇል',
@@ -610,6 +853,96 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       nothingChanged: "Olkaa'uu dura taarifa yookaan baay'ina dhaabbii jijjiiraa.",
       reasonRequired: 'Sababa jijjiirama kanaa galchaa.',
       updated: (route) => `Daandiin idilee jijjiirameera — ${route}`,
+    },
+    reports: {
+      title: 'Gabaasota Ministeeraa',
+      subtitle: 'Gabaasota Ministeeraa torba · yeroo filatameen kan daangeffame · gara CSV yookaan PDFtti baasi',
+      filters: 'Calaltuu gabaasaa',
+      period: 'Yeroo',
+      scope: 'Daangaa',
+      national: 'Biyyaalessaa',
+      region: 'Naannoo',
+      station: 'Buufata',
+      allRegions: 'Naannolee hunda',
+      allStations: 'Buufatoota hunda',
+      exportNote: 'Gabaasa hundaaf CSV · PDF',
+      reportNumber: (n) => `Gabaasa ${n}`,
+      exportCsv: 'CSV baasi',
+      exportPdf: 'PDF baasi',
+      groupBy: 'Imaltoota gareen qoodi',
+      grouping: { day: 'Guyyaan', week: 'Torbaniin', month: "Ji'aan" },
+      noMatch: 'Galmeen calaltuu filatameen walsimu hin jiru.',
+      exportFailed: "Gabaasa baasuun hin danda'amne. Irra deebi'aa yaalaa.",
+      emptyTitle: (period) => `${period}f galmeen hin jiru`,
+      emptyText: "Gabaasonni galmee imalaa kuufame irraa qophaa'u. Yeroo bal'aa yookaan daangaa biraa filadhaa.",
+      periodTitle: 'Yeroo filadhaa',
+      periodSubtitle: 'Gabaasonni torban hundi guyyoota kana fayyadamu',
+      from: 'Irraa',
+      to: 'Hanga',
+      apply: 'Yeroo kana fayyadami',
+      dateRequired: 'Guyyaa filadhaa.',
+      endBeforeStart: "Guyyaan dhumaa guyyaa jalqabaa dura ta'uu hin danda'u.",
+      generated: (date, name) => `${date} ${name}n kan qophaa'e`,
+      types: {
+        departuresByStation: {
+          title: 'Imala buufataa fi yeroon',
+          summary: "Imala mirkanaa'e, didamee fi mallattaa'e buufata tokkoon tokkoof guyyaan, torbaniin yookaan ji'aan.",
+        },
+        departuresByRoute: {
+          title: 'Imala daandiin',
+          summary: 'Waliigala imalaa, imaltoota geejjibamanii fi giddugaleessa teessoo qabamee daandii hundaaf.',
+        },
+        unapprovedDepartures: {
+          title: 'Imala hin mirkanoofne',
+          summary: "Imala hayyama malee ka'uun mallattaa'e, konkolaataa, konkolaachisaa fi buufata waliin.",
+        },
+        demandAndSupply: {
+          title: "Fedhii fi dhiyeessii sa'aatiin",
+          summary: "Teessoo gaafatamee fi dhiyaate daandii fi sa'aatiin, hanqina agarsiisuun.",
+        },
+        approvalTime: {
+          title: 'Yeroo mirkaneessaa',
+          summary: 'Giddugaleessa yeroo yaabbii irraa hanga mirkaneessaatti buufata hundaaf.',
+        },
+        paymentsAndRefunds: {
+          title: 'Kaffaltii fi deebii maallaqaa',
+          summary: "Taarifa walitti qabamee fi maallaqa deebi'e daandii fi yeroon.",
+        },
+        recordCorrections: {
+          title: 'Sirreeffama galmee',
+          summary: "Sirreeffama mirkaneessaa booda godhame: eenyu, yoom, maaliif akka ta'e.",
+        },
+      },
+      columns: {
+        period: 'Yeroo',
+        station: 'Buufata',
+        region: 'Naannoo',
+        approved: "Mirkanaa'e",
+        rejected: 'Didame',
+        flagged: "Mallattaa'e",
+        route: 'Daandii',
+        trips: 'Imala',
+        passengers: 'Imaltoota',
+        occupancy: 'Teessoo qabame (%)',
+        trip: 'Lakk. imalaa',
+        departed: "Yeroo ka'umsaa",
+        plate: 'Gabatee',
+        driver: 'NID konkolaachisaa',
+        hour: "Sa'aatii",
+        requested: 'Teessoo gaafatame',
+        offered: 'Teessoo dhiyaate',
+        difference: 'Garaagarummaa',
+        balance: 'Madaala',
+        approvals: "Baay'ina mirkanaa'e",
+        averageMinutes: 'Giddugaleessa yeroo (daqiiqaa)',
+        collected: 'Walitti qabame (ETB)',
+        refunded: "Deebi'e (ETB)",
+        net: 'Hafe (ETB)',
+        correctedAt: 'Yeroo sirreeffame',
+        correctedBy: 'Kan sirreesse',
+        reason: 'Sababa',
+      },
+      balance: { shortage: 'Hanqina', oversupply: 'Dhiyeessii caalaa', balanced: 'Wal madaalaa' },
     },
     status: {
       Announced: 'Beeksifame',
