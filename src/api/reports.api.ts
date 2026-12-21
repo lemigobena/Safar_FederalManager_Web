@@ -1,6 +1,6 @@
 import { startOfWeek, addDays, type IsoDate } from '../utils/dates';
 import { mockDelay } from './client';
-import { findTrips, REPORT_STATIONS, type TripRecord } from './reports.mock';
+import { findTrips, STATION_ROUTES, type TripRecord } from './reports.mock';
 
 /** The seven Ministry reports, in SRS Table 5 order. */
 export const REPORT_TYPES = [
@@ -20,18 +20,22 @@ export type ReportRow = Record<string, string | number>;
 export interface ReportFilters {
   from: IsoDate;
   to: IsoDate;
-  /** Empty means every region or station. */
+  /** Empty means every region, station or route. */
   region: string;
   station: string;
+  route: string;
 }
 
 export interface ReportScope {
-  stations: { name: string; region: string }[];
+  /** Every route each station serves, for the filter lists. */
+  stationRoutes: { station: string; region: string; route: string }[];
   recordCount: number;
 }
 
-function findRecords({ from, to, region, station }: ReportFilters): TripRecord[] {
-  return findTrips(from, to).filter((t) => (!region || t.region === region) && (!station || t.station === station));
+function findRecords({ from, to, region, station, route }: ReportFilters): TripRecord[] {
+  return findTrips(from, to).filter(
+    (t) => (!region || t.region === region) && (!station || t.station === station) && (!route || t.route === route),
+  );
 }
 
 function groupBy(trips: TripRecord[], keyOf: (trip: TripRecord) => string): TripRecord[][] {
@@ -120,7 +124,7 @@ function buildRows(type: ReportType, filters: ReportFilters, grouping: ReportGro
 
 export async function fetchReportScope(filters: ReportFilters): Promise<ReportScope> {
   await mockDelay();
-  return { stations: REPORT_STATIONS, recordCount: findRecords(filters).length };
+  return { stationRoutes: STATION_ROUTES, recordCount: findRecords(filters).length };
 }
 
 export async function fetchReport(type: ReportType, filters: ReportFilters, grouping: ReportGrouping): Promise<ReportRow[]> {

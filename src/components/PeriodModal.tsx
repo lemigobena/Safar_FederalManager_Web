@@ -14,7 +14,7 @@ interface PeriodModalProps {
 }
 
 export function PeriodModal({ from, to, lang, onClose, onApply }: PeriodModalProps) {
-  const { reports: t, common } = TRANSLATIONS[lang];
+  const { filters: t, common } = TRANSLATIONS[lang];
   const [start, setStart] = useState(from);
   const [end, setEnd] = useState(to);
   const [submitted, setSubmitted] = useState(false);

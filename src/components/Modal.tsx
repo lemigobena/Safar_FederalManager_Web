@@ -3,12 +3,14 @@ import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 interface ModalProps {
   title: string;
   subtitle: string;
+  /** For tables and other wide content. */
+  wide?: boolean;
   onClose: () => void;
   children: ReactNode;
 }
 
 /** Native modal dialog: the browser traps focus and gives it back on close. */
-export function Modal({ title, subtitle, onClose, children }: ModalProps) {
+export function Modal({ title, subtitle, wide, onClose, children }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -21,7 +23,7 @@ export function Modal({ title, subtitle, onClose, children }: ModalProps) {
   return (
     <dialog
       ref={ref}
-      className="modal"
+      className={wide ? 'modal modal-wide' : 'modal'}
       aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();

@@ -121,6 +121,7 @@ dialog::backdrop { background: rgba(15,23,42,0.35); overflow: hidden; overscroll
 
 /* Popups and forms */
 .modal { max-width: 560px; padding: 24px 28px 28px; border-radius: 8px; box-shadow: none; color: var(--safar-ink); }
+.modal-wide { max-width: 1080px; }
 .modal-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .modal-actions .btn { min-height: 36px; }
 .modal-text { margin-top: 18px; font-size: 14px; line-height: 22px; }
@@ -162,6 +163,10 @@ button.filter-pill:hover { border-color: var(--safar-teal); }
 .report-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 .report-actions .btn { min-height: 36px; padding: 7px 10px; }
 .report-actions select { height: 36px; padding: 0 8px; font-size: 13px; }
+.report-view { max-height: min(56vh, 520px); }
+.report-view .numeric { text-align: right; font-variant-numeric: tabular-nums; }
+.sort-button { padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.sort-button:hover { color: var(--safar-ink); text-decoration: underline; }
 .report-message { margin-top: 10px; font-size: 12px; line-height: 17px; color: var(--safar-muted); }
 .empty-panel { display: flex; flex-direction: column; align-items: center; min-height: 300px; padding: 51px 24px; text-align: center; font-size: 14px; color: var(--safar-muted); }
 .empty-panel .panel-title { margin: 21px 0 9px; color: var(--safar-ink); }

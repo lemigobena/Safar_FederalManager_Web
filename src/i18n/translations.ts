@@ -51,6 +51,7 @@ export interface Translations {
     loadFailed: string;
     retry: string;
     cancel: string;
+    close: string;
     saving: string;
     saveFailed: string;
   };
@@ -170,27 +171,16 @@ export interface Translations {
     reasonRequired: string;
     updated: (route: string) => string;
   };
-  reports: {
-    title: string;
-    subtitle: string;
-    filters: string;
+  filters: {
+    label: string;
+    route: string;
+    allRoutes: string;
     period: string;
-    scope: string;
-    national: string;
     region: string;
     station: string;
     allRegions: string;
     allStations: string;
-    exportNote: string;
-    reportNumber: (n: number) => string;
-    exportCsv: string;
-    exportPdf: string;
-    groupBy: string;
-    grouping: Record<ReportGrouping, string>;
     noMatch: string;
-    exportFailed: string;
-    emptyTitle: (period: string) => string;
-    emptyText: string;
     periodTitle: string;
     periodSubtitle: string;
     from: string;
@@ -198,6 +188,24 @@ export interface Translations {
     apply: string;
     dateRequired: string;
     endBeforeStart: string;
+  };
+  reports: {
+    title: string;
+    subtitle: string;
+    scope: string;
+    national: string;
+    exportNote: string;
+    reportNumber: (n: number) => string;
+    view: string;
+    rowCount: (n: number) => string;
+    sortHint: string;
+    exportCsv: string;
+    exportPdf: string;
+    groupBy: string;
+    grouping: Record<ReportGrouping, string>;
+    exportFailed: string;
+    emptyTitle: (period: string) => string;
+    emptyText: string;
     generated: (date: string, name: string) => string;
     types: Record<ReportType, { title: string; summary: string }>;
     columns: Record<ReportColumn, string>;
@@ -232,6 +240,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       loadFailed: 'This page could not be loaded.',
       retry: 'Try again',
       cancel: 'Cancel',
+      close: 'Close',
       saving: 'Saving…',
       saveFailed: 'The change could not be saved. Try again.',
     },
@@ -356,34 +365,41 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       reasonRequired: 'Enter the reason for this change.',
       updated: (route) => `Official route updated — ${route}`,
     },
-    reports: {
-      title: 'Ministry Reports',
-      subtitle: 'Seven Ministry reports · scoped to the selected period · export to CSV or PDF',
-      filters: 'Report filters',
+    filters: {
+      label: 'Filters',
+      route: 'Route',
+      allRoutes: 'All routes',
       period: 'Period',
-      scope: 'Scope',
-      national: 'National',
       region: 'Region',
       station: 'Station',
       allRegions: 'All regions',
       allStations: 'All stations',
-      exportNote: 'CSV · PDF export per report',
-      reportNumber: (n) => `Report ${n}`,
-      exportCsv: 'Export CSV',
-      exportPdf: 'Export PDF',
-      groupBy: 'Group departures by',
-      grouping: { day: 'By day', week: 'By week', month: 'By month' },
       noMatch: 'No records match the selected filters.',
-      exportFailed: 'The report could not be exported. Try again.',
-      emptyTitle: (period) => `No records for ${period}`,
-      emptyText: 'Reports are generated from stored departure records. Choose a wider period or another scope.',
       periodTitle: 'Choose a period',
-      periodSubtitle: 'All seven reports use these dates',
+      periodSubtitle: 'Departures on these dates are included',
       from: 'From',
       to: 'To',
       apply: 'Apply period',
       dateRequired: 'Choose a date.',
       endBeforeStart: 'The end date must be on or after the start date.',
+    },
+    reports: {
+      title: 'Ministry Reports',
+      subtitle: 'Seven Ministry reports · scoped to the selected period · export to CSV or PDF',
+      scope: 'Scope',
+      national: 'National',
+      exportNote: 'CSV · PDF export per report',
+      reportNumber: (n) => `Report ${n}`,
+      view: 'View',
+      rowCount: (n) => `${n} ${n === 1 ? 'row' : 'rows'}`,
+      sortHint: 'Choose a column heading to sort',
+      exportCsv: 'Export CSV',
+      exportPdf: 'Export PDF',
+      groupBy: 'Group departures by',
+      grouping: { day: 'By day', week: 'By week', month: 'By month' },
+      exportFailed: 'The report could not be exported. Try again.',
+      emptyTitle: (period) => `No records for ${period}`,
+      emptyText: 'Reports are generated from stored departure records. Choose a wider period or another scope.',
       generated: (date, name) => `Generated ${date} by ${name}`,
       types: {
         departuresByStation: {
@@ -484,6 +500,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       loadFailed: 'ይህን ገጽ መጫን አልተቻለም።',
       retry: 'እንደገና ሞክር',
       cancel: 'ሰርዝ',
+      close: 'ዝጋ',
       saving: 'በማስቀመጥ ላይ…',
       saveFailed: 'ለውጡን ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።',
     },
@@ -604,34 +621,41 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       reasonRequired: 'የዚህን ለውጥ ምክንያት ያስገቡ።',
       updated: (route) => `ኦፊሴላዊ መስመር ተቀይሯል — ${route}`,
     },
-    reports: {
-      title: 'የሚኒስቴር ሪፖርቶች',
-      subtitle: 'ሰባት የሚኒስቴር ሪፖርቶች · በተመረጠው ጊዜ የተወሰኑ · ወደ CSV ወይም PDF ይላኩ',
-      filters: 'የሪፖርት ማጣሪያዎች',
+    filters: {
+      label: 'ማጣሪያዎች',
+      route: 'መስመር',
+      allRoutes: 'ሁሉም መስመሮች',
       period: 'ጊዜ',
-      scope: 'ወሰን',
-      national: 'ብሔራዊ',
       region: 'ክልል',
       station: 'መናኸሪያ',
       allRegions: 'ሁሉም ክልሎች',
       allStations: 'ሁሉም መናኸሪያዎች',
-      exportNote: 'ለእያንዳንዱ ሪፖርት CSV · PDF',
-      reportNumber: (n) => `ሪፖርት ${n}`,
-      exportCsv: 'CSV አውርድ',
-      exportPdf: 'PDF አውርድ',
-      groupBy: 'ጉዞዎችን መድብ',
-      grouping: { day: 'በቀን', week: 'በሳምንት', month: 'በወር' },
       noMatch: 'ከተመረጡት ማጣሪያዎች ጋር የሚዛመድ መዝገብ የለም።',
-      exportFailed: 'ሪፖርቱን ማውጣት አልተቻለም። እንደገና ይሞክሩ።',
-      emptyTitle: (period) => `ለ${period} ምንም መዝገብ የለም`,
-      emptyText: 'ሪፖርቶች የሚዘጋጁት ከተቀመጡ የጉዞ መዝገቦች ነው። ሰፋ ያለ ጊዜ ወይም ሌላ ወሰን ይምረጡ።',
       periodTitle: 'ጊዜ ይምረጡ',
-      periodSubtitle: 'ሰባቱም ሪፖርቶች እነዚህን ቀናት ይጠቀማሉ',
+      periodSubtitle: 'በእነዚህ ቀናት የተደረጉ ጉዞዎች ይካተታሉ',
       from: 'ከ',
       to: 'እስከ',
       apply: 'ጊዜውን ተግብር',
       dateRequired: 'ቀን ይምረጡ።',
       endBeforeStart: 'የመጨረሻው ቀን ከመጀመሪያው ቀን በፊት መሆን አይችልም።',
+    },
+    reports: {
+      title: 'የሚኒስቴር ሪፖርቶች',
+      subtitle: 'ሰባት የሚኒስቴር ሪፖርቶች · በተመረጠው ጊዜ የተወሰኑ · ወደ CSV ወይም PDF ይላኩ',
+      scope: 'ወሰን',
+      national: 'ብሔራዊ',
+      exportNote: 'ለእያንዳንዱ ሪፖርት CSV · PDF',
+      reportNumber: (n) => `ሪፖርት ${n}`,
+      view: 'አሳይ',
+      rowCount: (n) => `${n} ረድፎች`,
+      sortHint: 'ለመደርደር የአምድ ርዕስ ይምረጡ',
+      exportCsv: 'CSV አውርድ',
+      exportPdf: 'PDF አውርድ',
+      groupBy: 'ጉዞዎችን መድብ',
+      grouping: { day: 'በቀን', week: 'በሳምንት', month: 'በወር' },
+      exportFailed: 'ሪፖርቱን ማውጣት አልተቻለም። እንደገና ይሞክሩ።',
+      emptyTitle: (period) => `ለ${period} ምንም መዝገብ የለም`,
+      emptyText: 'ሪፖርቶች የሚዘጋጁት ከተቀመጡ የጉዞ መዝገቦች ነው። ሰፋ ያለ ጊዜ ወይም ሌላ ወሰን ይምረጡ።',
       generated: (date, name) => `${date} በ${name} የተዘጋጀ`,
       types: {
         departuresByStation: {
@@ -732,6 +756,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       loadFailed: "Fuula kana fe'uun hin danda'amne.",
       retry: "Irra deebi'ii yaali",
       cancel: 'Dhiisi',
+      close: 'Cufi',
       saving: "Olkaa'amaa jira…",
       saveFailed: "Jijjiirama olkaa'uun hin danda'amne. Irra deebi'aa yaalaa.",
     },
@@ -854,34 +879,41 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       reasonRequired: 'Sababa jijjiirama kanaa galchaa.',
       updated: (route) => `Daandiin idilee jijjiirameera — ${route}`,
     },
-    reports: {
-      title: 'Gabaasota Ministeeraa',
-      subtitle: 'Gabaasota Ministeeraa torba · yeroo filatameen kan daangeffame · gara CSV yookaan PDFtti baasi',
-      filters: 'Calaltuu gabaasaa',
+    filters: {
+      label: 'Calaltuuwwan',
+      route: 'Daandii',
+      allRoutes: 'Daandiiwwan hunda',
       period: 'Yeroo',
-      scope: 'Daangaa',
-      national: 'Biyyaalessaa',
       region: 'Naannoo',
       station: 'Buufata',
       allRegions: 'Naannolee hunda',
       allStations: 'Buufatoota hunda',
-      exportNote: 'Gabaasa hundaaf CSV · PDF',
-      reportNumber: (n) => `Gabaasa ${n}`,
-      exportCsv: 'CSV baasi',
-      exportPdf: 'PDF baasi',
-      groupBy: 'Imaltoota gareen qoodi',
-      grouping: { day: 'Guyyaan', week: 'Torbaniin', month: "Ji'aan" },
       noMatch: 'Galmeen calaltuu filatameen walsimu hin jiru.',
-      exportFailed: "Gabaasa baasuun hin danda'amne. Irra deebi'aa yaalaa.",
-      emptyTitle: (period) => `${period}f galmeen hin jiru`,
-      emptyText: "Gabaasonni galmee imalaa kuufame irraa qophaa'u. Yeroo bal'aa yookaan daangaa biraa filadhaa.",
       periodTitle: 'Yeroo filadhaa',
-      periodSubtitle: 'Gabaasonni torban hundi guyyoota kana fayyadamu',
+      periodSubtitle: 'Imalli guyyoota kana keessa taasifame ni dabalama',
       from: 'Irraa',
       to: 'Hanga',
       apply: 'Yeroo kana fayyadami',
       dateRequired: 'Guyyaa filadhaa.',
       endBeforeStart: "Guyyaan dhumaa guyyaa jalqabaa dura ta'uu hin danda'u.",
+    },
+    reports: {
+      title: 'Gabaasota Ministeeraa',
+      subtitle: 'Gabaasota Ministeeraa torba · yeroo filatameen kan daangeffame · gara CSV yookaan PDFtti baasi',
+      scope: 'Daangaa',
+      national: 'Biyyaalessaa',
+      exportNote: 'Gabaasa hundaaf CSV · PDF',
+      reportNumber: (n) => `Gabaasa ${n}`,
+      view: 'Ilaali',
+      rowCount: (n) => `Tarree ${n}`,
+      sortHint: 'Tartiibsuuf mata duree filadhaa',
+      exportCsv: 'CSV baasi',
+      exportPdf: 'PDF baasi',
+      groupBy: 'Imaltoota gareen qoodi',
+      grouping: { day: 'Guyyaan', week: 'Torbaniin', month: "Ji'aan" },
+      exportFailed: "Gabaasa baasuun hin danda'amne. Irra deebi'aa yaalaa.",
+      emptyTitle: (period) => `${period}f galmeen hin jiru`,
+      emptyText: "Gabaasonni galmee imalaa kuufame irraa qophaa'u. Yeroo bal'aa yookaan daangaa biraa filadhaa.",
       generated: (date, name) => `${date} ${name}n kan qophaa'e`,
       types: {
         departuresByStation: {

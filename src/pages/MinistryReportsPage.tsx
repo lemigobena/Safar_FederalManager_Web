@@ -8,14 +8,17 @@ import {
   type ReportGrouping,
   type ReportType,
 } from '../api/reports.api';
+import { EmptyPanel } from '../components/EmptyPanel';
+import { FilterSelect } from '../components/FilterSelect';
 import { LoadStatus } from '../components/LoadStatus';
 import { PeriodModal } from '../components/PeriodModal';
 import { PrintableReport } from '../components/PrintableReport';
+import { ReportViewModal } from '../components/ReportViewModal';
 import { useLoad } from '../hooks/useLoad';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { Language } from '../types';
 import { downloadCsv } from '../utils/csv';
-import { addDays, todayInAddisAbaba } from '../utils/dates';
+import { lastSevenDays } from '../utils/dates';
 import { formatLongDate, formatPeriod } from '../utils/format';
 import { buildReportTable, type ReportTable } from '../utils/reportTable';
 
@@ -28,27 +31,23 @@ type ExportStatus = { type: ReportType; phase: 'working' | 'empty' | 'failed' };
 
 const GROUPINGS: ReportGrouping[] = ['day', 'week', 'month'];
 
-function lastSevenDays(): ReportFilters {
-  const today = todayInAddisAbaba();
-  return { from: addDays(today, -6), to: today, region: '', station: '' };
-}
-
 function toFileName(type: ReportType, { from, to }: ReportFilters): string {
   return `safar-${type.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}_${from}_${to}`;
 }
 
 export function MinistryReportsPage({ lang, actorName }: MinistryReportsPageProps) {
-  const t = TRANSLATIONS[lang].reports;
-  const [filters, setFilters] = useState(lastSevenDays);
+  const { reports: t, filters: f } = TRANSLATIONS[lang];
+  const [filters, setFilters] = useState<ReportFilters>(() => ({ ...lastSevenDays(), region: '', station: '', route: '' }));
   const [grouping, setGrouping] = useState<ReportGrouping>('day');
   const [choosingPeriod, setChoosingPeriod] = useState(false);
   const [exportStatus, setExportStatus] = useState<ExportStatus | null>(null);
+  const [viewing, setViewing] = useState<{ type: ReportType; table: ReportTable } | null>(null);
   const [printing, setPrinting] = useState<{ type: ReportType; table: ReportTable; generatedAt: Date } | null>(null);
   const loadScope = useCallback(() => fetchReportScope(filters), [filters]);
   const { state, retry } = useLoad(loadScope);
 
   const updateFilters = (change: Partial<ReportFilters>) => {
-    setFilters((f) => ({ ...f, ...change }));
+    setFilters((current) => ({ ...current, ...change }));
     setExportStatus(null);
   };
 
@@ -64,7 +63,7 @@ export function MinistryReportsPage({ lang, actorName }: MinistryReportsPageProp
     window.print();
   };
 
-  const handleExport = async (type: ReportType, format: 'csv' | 'pdf') => {
+  const handleOpen = async (type: ReportType, output: 'view' | 'csv' | 'pdf') => {
     setExportStatus({ type, phase: 'working' });
     try {
       const rows = await fetchReport(type, filters, grouping);
@@ -74,7 +73,8 @@ export function MinistryReportsPage({ lang, actorName }: MinistryReportsPageProp
       }
       setExportStatus(null);
       const table = buildReportTable(type, rows, lang);
-      if (format === 'csv') downloadCsv(`${toFileName(type, filters)}.csv`, [table.headers, ...table.values]);
+      if (output === 'view') setViewing({ type, table });
+      else if (output === 'csv') downloadCsv(`${toFileName(type, filters)}.csv`, [table.headers, ...table.values]);
       else printReport(type, table);
     } catch {
       setExportStatus({ type, phase: 'failed' });
@@ -99,52 +99,54 @@ export function MinistryReportsPage({ lang, actorName }: MinistryReportsPageProp
     );
   }
 
-  const { stations, recordCount } = state.data;
-  const regions = [...new Set(stations.map((s) => s.region))];
+  const { stationRoutes, recordCount } = state.data;
+  const inRegion = stationRoutes.filter((s) => !filters.region || s.region === filters.region);
+  const inStation = inRegion.filter((s) => !filters.station || s.station === filters.station);
+  const toOptions = (names: string[]) => [...new Set(names)].map((name) => ({ value: name, label: name }));
   const period = formatPeriod(filters.from, filters.to, lang);
-  const scope = `${t.scope}: ${filters.station || filters.region || t.national}`;
+  const place = filters.station || filters.region || t.national;
+  const scope = `${t.scope}: ${filters.route ? `${place} · ${filters.route}` : place}`;
+  const outputLabels = { view: t.view, csv: t.exportCsv, pdf: t.exportPdf };
   const working = exportStatus?.phase === 'working';
 
   return (
     <div>
       {header}
 
-      <div className="card filter-bar" role="group" aria-label={t.filters}>
+      <div className="card filter-bar" role="group" aria-label={f.label}>
         <button type="button" className="filter-pill filter-pill-on filter-period" onClick={() => setChoosingPeriod(true)}>
-          {t.period}: {period}
+          {f.period}: {period}
         </button>
         <span className="filter-pill filter-pill-on filter-scope">{scope}</span>
-        <select
+        <FilterSelect
           id="filter-region"
-          className="filter-pill"
-          aria-label={t.region}
+          label={f.region}
+          allLabel={f.allRegions}
+          options={toOptions(stationRoutes.map((r) => r.region))}
           value={filters.region}
-          onChange={(e) => updateFilters({ region: e.target.value, station: '' })}
-        >
-          <option value="">{t.allRegions}</option>
-          {regions.map((region) => <option key={region} value={region}>{region}</option>)}
-        </select>
-        <select
+          onChange={(region) => updateFilters({ region, station: '', route: '' })}
+        />
+        <FilterSelect
           id="filter-station"
-          className="filter-pill"
-          aria-label={t.station}
+          label={f.station}
+          allLabel={f.allStations}
+          options={toOptions(inRegion.map((r) => r.station))}
           value={filters.station}
-          onChange={(e) => updateFilters({ station: e.target.value })}
-        >
-          <option value="">{t.allStations}</option>
-          {stations.filter((s) => !filters.region || s.region === filters.region).map((s) => (
-            <option key={s.name} value={s.name}>{s.name}</option>
-          ))}
-        </select>
+          onChange={(station) => updateFilters({ station, route: '' })}
+        />
+        <FilterSelect
+          id="filter-route"
+          label={f.route}
+          allLabel={f.allRoutes}
+          options={toOptions(inStation.map((r) => r.route))}
+          value={filters.route}
+          onChange={(route) => updateFilters({ route })}
+        />
         <p className="filter-note">{t.exportNote}</p>
       </div>
 
       {recordCount === 0 ? (
-        <div className="card empty-panel" role="status">
-          <span className="empty-mark" aria-hidden="true" />
-          <h2 className="panel-title">{t.emptyTitle(formatPeriod(filters.from, filters.to, lang, 'long'))}</h2>
-          <p>{t.emptyText}</p>
-        </div>
+        <EmptyPanel title={t.emptyTitle(formatPeriod(filters.from, filters.to, lang, 'long'))} text={t.emptyText} />
       ) : (
         <ul className="report-grid">
           {REPORT_TYPES.map((type, i) => {
@@ -156,19 +158,25 @@ export function MinistryReportsPage({ lang, actorName }: MinistryReportsPageProp
                 <h2>{title}</h2>
                 <p className="report-summary">{summary}</p>
                 <div className="report-actions">
-                  <button type="button" className="btn btn-outline" aria-label={`${t.exportCsv}: ${title}`} disabled={working} onClick={() => handleExport(type, 'csv')}>
-                    {t.exportCsv}
-                  </button>
-                  <button type="button" className="btn btn-outline" aria-label={`${t.exportPdf}: ${title}`} disabled={working} onClick={() => handleExport(type, 'pdf')}>
-                    {t.exportPdf}
-                  </button>
+                  {(['view', 'csv', 'pdf'] as const).map((output) => (
+                    <button
+                      key={output}
+                      type="button"
+                      className="btn btn-outline"
+                      aria-label={`${outputLabels[output]}: ${title}`}
+                      disabled={working}
+                      onClick={() => handleOpen(type, output)}
+                    >
+                      {outputLabels[output]}
+                    </button>
+                  ))}
                   {type === 'departuresByStation' && (
                     <select id="report-group" aria-label={t.groupBy} value={grouping} onChange={(e) => setGrouping(e.target.value as ReportGrouping)}>
                       {GROUPINGS.map((g) => <option key={g} value={g}>{t.grouping[g]}</option>)}
                     </select>
                   )}
                 </div>
-                {status === 'empty' && <p className="report-message" role="status">{t.noMatch}</p>}
+                {status === 'empty' && <p className="report-message" role="status">{f.noMatch}</p>}
                 {status === 'failed' && <p className="report-message field-error" role="alert">{t.exportFailed}</p>}
               </li>
             );
@@ -188,10 +196,19 @@ export function MinistryReportsPage({ lang, actorName }: MinistryReportsPageProp
           }}
         />
       )}
+      {viewing && (
+        <ReportViewModal
+          title={t.types[viewing.type].title}
+          subtitle={`${period} · ${scope}`}
+          table={viewing.table}
+          lang={lang}
+          onClose={() => setViewing(null)}
+        />
+      )}
       {printing && (
         <PrintableReport
           title={t.types[printing.type].title}
-          details={[`${t.period}: ${period} · ${scope}`, t.generated(formatLongDate(printing.generatedAt, lang), actorName)]}
+          details={[`${f.period}: ${period} · ${scope}`, t.generated(formatLongDate(printing.generatedAt, lang), actorName)]}
           table={printing.table}
         />
       )}

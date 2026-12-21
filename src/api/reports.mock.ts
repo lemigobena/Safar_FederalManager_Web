@@ -42,7 +42,7 @@ const CORRECTION_REASONS = [
   'Departure time recorded late by the station',
 ];
 
-export const REPORT_STATIONS = [...new Map(SERVICES.map(({ station, region }) => [station, { name: station, region }])).values()];
+export const STATION_ROUTES = SERVICES.map(({ station, region, route }) => ({ station, region, route }));
 
 /** Repeatable number from 0 to 1, so the same period always gives the same figures. */
 function sample(seed: string): number {
