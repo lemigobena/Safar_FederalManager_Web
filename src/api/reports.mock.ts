@@ -1,5 +1,12 @@
 import { todayInAddisAbaba, type IsoDate } from '../utils/dates';
 
+export interface TripFlag {
+  type: 'unapproved' | 'missingData';
+  finding: string;
+  /** Made by the Station Manager. The original value is always kept. */
+  correction?: { field: string; oldValue: string; newValue: string; by: string; at: string; reason: string };
+}
+
 /** One stored departure record. Every report is worked out from these, so their totals agree. */
 export interface TripRecord {
   tripId: string;
@@ -19,6 +26,7 @@ export interface TripRecord {
   collectedEtb: number;
   refundedEtb: number;
   correction?: { at: string; by: string; reason: string };
+  flag?: TripFlag;
 }
 
 const FIRST_RECORD: IsoDate = '2026-11-01';
@@ -55,6 +63,29 @@ function sample(seed: string): number {
 const pick = (seed: string, min: number, max: number) => min + Math.floor(sample(seed) * (max - min + 1));
 const pad = (value: number) => String(value).padStart(2, '0');
 
+function createFlag(seed: string, status: TripRecord['status'], date: IsoDate, hour: number, manager: string): TripFlag | undefined {
+  const isUnapproved = status === 'Flagged';
+  if (!isUnapproved && (status !== 'Approved' || sample(`${seed}/missing`) >= 0.02)) return undefined;
+  const isCorrected = sample(`${seed}/resolved`) < 0.6;
+  const at = `${date} ${pad(hour + 3)}:${pad(pick(`${seed}/resolvedAt`, 0, 59))}`;
+  if (isUnapproved) {
+    return {
+      type: 'unapproved',
+      finding: 'Left the station with no approval record',
+      ...(isCorrected && {
+        correction: { field: 'Approval record', oldValue: 'None', newValue: 'Late record added', by: manager, at, reason: 'Operator cleared the vehicle but did not save the approval' },
+      }),
+    };
+  }
+  return {
+    type: 'missingData',
+    finding: 'Walk-in passenger count was not recorded',
+    ...(isCorrected && {
+      correction: { field: 'Walk-in passengers', oldValue: 'None', newValue: String(pick(`${seed}/walkIns`, 1, 9)), by: manager, at, reason: 'Count confirmed against the paper list' },
+    }),
+  };
+}
+
 function createTrip(date: IsoDate, day: number, serviceIndex: number, hourIndex: number): TripRecord {
   const { station, region, route, fareEtb, manager } = SERVICES[serviceIndex];
   const hour = DEPARTURE_HOURS[hourIndex];
@@ -64,6 +95,7 @@ function createTrip(date: IsoDate, day: number, serviceIndex: number, hourIndex:
   const offeredSeats = 45;
   const requestedSeats = pick(`${seed}/requested`, 24, 62);
   const passengers = status === 'Rejected' ? 0 : Math.min(requestedSeats, offeredSeats);
+  const flag = createFlag(seed, status, date, hour, manager);
   const refundedSeats = sample(`${seed}/refund`) < 0.2 ? pick(`${seed}/refunded`, 1, 3) : 0;
 
   return {
@@ -83,6 +115,7 @@ function createTrip(date: IsoDate, day: number, serviceIndex: number, hourIndex:
     approvalMinutes: pick(`${seed}/approval`, 3, 18),
     collectedEtb: passengers * fareEtb,
     refundedEtb: passengers > 0 ? refundedSeats * fareEtb : 0,
+    ...(flag && { flag }),
     ...(status === 'Approved' && sample(`${seed}/correction`) < 0.04 && {
       correction: {
         at: `${date} ${pad(hour + 2)}:${pad(pick(`${seed}/corrected`, 0, 59))}`,

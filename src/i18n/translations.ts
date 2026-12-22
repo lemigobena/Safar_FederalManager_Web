@@ -1,4 +1,6 @@
+import type { FlagStatus, ReviewOutcome } from '../api/flagged.api';
 import type { ReportGrouping, ReportType } from '../api/reports.api';
+import type { TripFlag } from '../api/reports.mock';
 import type { ActivityStatus, Language } from '../types';
 
 export type SectionKey = 'national' | 'governance' | 'reports' | 'compliance' | 'audit';
@@ -210,6 +212,46 @@ export interface Translations {
     types: Record<ReportType, { title: string; summary: string }>;
     columns: Record<ReportColumn, string>;
     balance: Record<'shortage' | 'oversupply' | 'balanced', string>;
+  };
+  flagged: {
+    title: string;
+    subtitle: string;
+    kpiFlagged: string;
+    kpiCorrected: string;
+    kpiAwaiting: string;
+    unitNational: string;
+    unitByStation: string;
+    unitOpen: string;
+    tableTitle: string;
+    tableSubtitle: string;
+    exportList: string;
+    trip: string;
+    plate: string;
+    driverNid: string;
+    departed: string;
+    passengers: string;
+    flagType: string;
+    allFlagTypes: string;
+    finding: string;
+    status: string;
+    allStatuses: string;
+    actions: string;
+    inspect: string;
+    inspectSubtitle: string;
+    correctionTitle: string;
+    reviewsTitle: string;
+    addReview: string;
+    note: string;
+    noteRequired: string;
+    noteWarning: string;
+    saveReview: string;
+    emptyTitle: string;
+    flagTypes: Record<TripFlag['type'], string>;
+    statuses: Record<FlagStatus, string>;
+    outcomes: Record<ReviewOutcome, string>;
+    outcomeHints: Record<ReviewOutcome, string>;
+    emptyText: (period: string) => string;
+    reviewed: (tripId: string) => string;
   };
   status: Record<ActivityStatus, string>;
 }
@@ -461,6 +503,49 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         reason: 'Reason',
       },
       balance: { shortage: 'Shortage', oversupply: 'Oversupply', balanced: 'Balanced' },
+    },
+    flagged: {
+      title: 'Flagged Departures',
+      subtitle: 'Trips that departed without an approval decision or with missing data — trip records are read-only at federal scope',
+      kpiFlagged: 'Flagged in this period',
+      kpiCorrected: 'Corrected',
+      kpiAwaiting: 'Awaiting review',
+      unitNational: 'national',
+      unitByStation: 'by station mgr',
+      unitOpen: 'open',
+      tableTitle: 'Flagged departures',
+      tableSubtitle: 'Corrections are recorded by the Station Manager; the original value is always preserved',
+      exportList: 'Export list',
+      trip: 'Trip',
+      plate: 'Plate',
+      driverNid: 'Driver NID',
+      departed: 'Departed',
+      passengers: 'Passengers',
+      flagType: 'Flag',
+      allFlagTypes: 'All flags',
+      finding: 'Finding',
+      status: 'Status',
+      allStatuses: 'All statuses',
+      actions: 'Actions',
+      inspect: 'Inspect',
+      inspectSubtitle: 'Flagged departure · trip details are read-only',
+      correctionTitle: 'Station Manager correction',
+      reviewsTitle: 'Review notes',
+      addReview: 'Add a review note',
+      note: 'Note (required)',
+      noteRequired: 'Enter a review note.',
+      noteWarning: 'This note is appended to Audit_Logs and can never be edited or deleted.',
+      saveReview: 'Save review note',
+      emptyTitle: 'No flagged departures in this period',
+      flagTypes: { unapproved: 'Unapproved departure', missingData: 'Missing data' },
+      statuses: { Flagged: 'Flagged', Corrected: 'Corrected', FalseAlarm: 'False alarm' },
+      outcomes: { followUp: 'Follow-up', falseAlarm: 'False alarm' },
+      outcomeHints: {
+        followUp: 'The flag stays open for the station to resolve.',
+        falseAlarm: 'The flag is cleared, and the trip and this note stay on record.',
+      },
+      emptyText: (period) => `No departure from ${period} is missing an approval or required data.`,
+      reviewed: (tripId) => `Review note saved — ${tripId}`,
     },
     status: {
       Announced: 'Announced',
@@ -717,6 +802,49 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         reason: 'ምክንያት',
       },
       balance: { shortage: 'እጥረት', oversupply: 'ትርፍ አቅርቦት', balanced: 'የተመጣጠነ' },
+    },
+    flagged: {
+      title: 'ምልክት የተደረገባቸው ጉዞዎች',
+      subtitle: 'ያለ ፈቃድ ውሳኔ ወይም በጎደለ መረጃ የተነሱ ጉዞዎች — በፌዴራል ደረጃ የጉዞ መዝገቦች ለንባብ ብቻ ናቸው',
+      kpiFlagged: 'በዚህ ጊዜ ምልክት የተደረገባቸው',
+      kpiCorrected: 'የታረሙ',
+      kpiAwaiting: 'ግምገማ የሚጠብቁ',
+      unitNational: 'ብሔራዊ',
+      unitByStation: 'በመናኸሪያ ሥራ አስኪያጅ',
+      unitOpen: 'ክፍት',
+      tableTitle: 'ምልክት የተደረገባቸው ጉዞዎች',
+      tableSubtitle: 'እርማቶችን የሚመዘግበው የመናኸሪያ ሥራ አስኪያጅ ነው፤ የመጀመሪያው ዋጋ ሁልጊዜ ይጠበቃል',
+      exportList: 'ዝርዝሩን አውርድ',
+      trip: 'ጉዞ',
+      plate: 'ሰሌዳ',
+      driverNid: 'የሹፌር መታወቂያ',
+      departed: 'የተነሳበት',
+      passengers: 'ተሳፋሪዎች',
+      flagType: 'ምልክት',
+      allFlagTypes: 'ሁሉም ምልክቶች',
+      finding: 'ግኝት',
+      status: 'ሁኔታ',
+      allStatuses: 'ሁሉም ሁኔታዎች',
+      actions: 'እርምጃዎች',
+      inspect: 'መርምር',
+      inspectSubtitle: 'ምልክት የተደረገበት ጉዞ · ዝርዝሮቹ ለንባብ ብቻ ናቸው',
+      correctionTitle: 'የመናኸሪያ ሥራ አስኪያጅ እርማት',
+      reviewsTitle: 'የግምገማ ማስታወሻዎች',
+      addReview: 'የግምገማ ማስታወሻ ጨምር',
+      note: 'ማስታወሻ (ያስፈልጋል)',
+      noteRequired: 'የግምገማ ማስታወሻ ያስገቡ።',
+      noteWarning: 'ይህ ማስታወሻ በAudit_Logs ላይ ይመዘገባል፤ ሊስተካከልም ሆነ ሊሰረዝ አይችልም።',
+      saveReview: 'ማስታወሻውን አስቀምጥ',
+      emptyTitle: 'በዚህ ጊዜ ምልክት የተደረገበት ጉዞ የለም',
+      flagTypes: { unapproved: 'ያልጸደቀ ጉዞ', missingData: 'የጎደለ መረጃ' },
+      statuses: { Flagged: 'ምልክት የተደረገበት', Corrected: 'የታረመ', FalseAlarm: 'የተሳሳተ ማንቂያ' },
+      outcomes: { followUp: 'ክትትል', falseAlarm: 'የተሳሳተ ማንቂያ' },
+      outcomeHints: {
+        followUp: 'ምልክቱ መናኸሪያው እስኪፈታው ክፍት ይቆያል።',
+        falseAlarm: 'ምልክቱ ይነሳል፤ ጉዞውና ይህ ማስታወሻ በመዝገብ ይቆያሉ።',
+      },
+      emptyText: (period) => `በ${period} ፈቃድ ወይም አስፈላጊ መረጃ የጎደለው ጉዞ የለም።`,
+      reviewed: (tripId) => `የግምገማ ማስታወሻ ተቀምጧል — ${tripId}`,
     },
     status: {
       Announced: 'ታውጇል',
@@ -975,6 +1103,49 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         reason: 'Sababa',
       },
       balance: { shortage: 'Hanqina', oversupply: 'Dhiyeessii caalaa', balanced: 'Wal madaalaa' },
+    },
+    flagged: {
+      title: 'Imala Mallatteeffaman',
+      subtitle: "Imala murtoo hayyamaa malee yookaan odeeffannoo hir'uun ka'an — sadarkaa federaalaatti galmeen imalaa dubbisuuf qofa",
+      kpiFlagged: 'Yeroo kana kan mallatteeffaman',
+      kpiCorrected: 'Kan sirreeffaman',
+      kpiAwaiting: 'Gamaaggama kan eeggatan',
+      unitNational: 'biyyaalessa',
+      unitByStation: 'hogganaa buufataan',
+      unitOpen: 'banaa',
+      tableTitle: 'Imala mallatteeffaman',
+      tableSubtitle: 'Sirreeffama kan galmeessu Hogganaa Buufataa ti; gatiin jalqabaa yeroo hunda ni eegama',
+      exportList: 'Tarree baasi',
+      trip: 'Imala',
+      plate: 'Gabatee',
+      driverNid: 'NID konkolaachisaa',
+      departed: "Yeroo ka'umsaa",
+      passengers: 'Imaltoota',
+      flagType: 'Mallattoo',
+      allFlagTypes: 'Mallattoolee hunda',
+      finding: 'Argannoo',
+      status: 'Haala',
+      allStatuses: 'Haala hunda',
+      actions: 'Tarkaanfiiwwan',
+      inspect: "Sakatta'i",
+      inspectSubtitle: "Imala mallatteeffame · bal'inni isaa dubbisuuf qofa",
+      correctionTitle: 'Sirreeffama Hogganaa Buufataa',
+      reviewsTitle: 'Yaadannoo gamaaggamaa',
+      addReview: 'Yaadannoo gamaaggamaa dabali',
+      note: 'Yaadannoo (dirqama)',
+      noteRequired: 'Yaadannoo gamaaggamaa galchaa.',
+      noteWarning: "Yaadannoon kun Audit_Logs keessatti galmaa'a; gulaaluunis haquunis hin danda'amu.",
+      saveReview: "Yaadannoo olkaa'i",
+      emptyTitle: 'Yeroo kana keessa imalli mallatteeffame hin jiru',
+      flagTypes: { unapproved: 'Imala hin mirkanoofne', missingData: "Odeeffannoo hir'ate" },
+      statuses: { Flagged: 'Mallatteeffame', Corrected: 'Sirreeffame', FalseAlarm: 'Akeekkachiisa sobaa' },
+      outcomes: { followUp: 'Hordoffii', falseAlarm: 'Akeekkachiisa sobaa' },
+      outcomeHints: {
+        followUp: "Mallattoon hanga buufatni furutti banaa ta'ee tura.",
+        falseAlarm: "Mallattoon ni ka'a; imallii fi yaadannoon kun galmee keessa turu.",
+      },
+      emptyText: (period) => `${period} keessatti imalli hayyama yookaan odeeffannoo barbaachisu hir'ate hin jiru.`,
+      reviewed: (tripId) => `Yaadannoon gamaaggamaa olkaa'ameera — ${tripId}`,
     },
     status: {
       Announced: 'Beeksifame',
