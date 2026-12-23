@@ -1,4 +1,5 @@
-import type { IsoDate } from '../utils/dates';
+import { nowInAddisAbaba, type IsoDate } from '../utils/dates';
+import { recordAudit } from './audit.api';
 import { mockDelay } from './client';
 import { findTrips, type TripFlag, type TripRecord } from './reports.mock';
 
@@ -52,10 +53,9 @@ export interface ReviewInput {
 export async function addFlagReview({ tripId, outcome, note, actorName }: ReviewInput): Promise<void> {
   await mockDelay();
   if (!note.trim()) throw new Error('A review note is required');
-  const at = new Intl.DateTimeFormat('sv-SE', {
-    timeZone: 'Africa/Addis_Ababa',
-    dateStyle: 'short',
-    timeStyle: 'short',
-  }).format(new Date());
-  reviewsByTrip.set(tripId, [...(reviewsByTrip.get(tripId) ?? []), { outcome, note: note.trim(), by: actorName, at }]);
+  reviewsByTrip.set(tripId, [...(reviewsByTrip.get(tripId) ?? []), { outcome, note: note.trim(), by: actorName, at: nowInAddisAbaba() }]);
+  recordAudit({
+    actor: actorName, action: 'REVIEW', entityType: 'Trips', entityId: tripId, oldValue: 'Flagged',
+    newValue: outcome === 'falseAlarm' ? 'False alarm' : 'Follow-up', reason: note.trim(),
+  });
 }

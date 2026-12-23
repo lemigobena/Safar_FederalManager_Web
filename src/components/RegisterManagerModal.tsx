@@ -10,6 +10,7 @@ import { Modal } from './Modal';
 interface RegisterManagerModalProps {
   regions: string[];
   lang: Language;
+  actorName: string;
   onClose: () => void;
   onRegistered: (manager: RegionalManagerAccount) => void;
 }
@@ -19,7 +20,7 @@ type FieldError = 'missing' | 'taken';
 
 const FIELD_ORDER: Field[] = ['name', 'phone', 'email', 'region'];
 
-export function RegisterManagerModal({ regions, lang, onClose, onRegistered }: RegisterManagerModalProps) {
+export function RegisterManagerModal({ regions, lang, actorName, onClose, onRegistered }: RegisterManagerModalProps) {
   const { managers: t, common } = TRANSLATIONS[lang];
   const [values, setValues] = useState<Record<Field, string>>({ name: '', phone: '', email: '', region: '' });
   const [preferredLang, setPreferredLang] = useState<Language>('EN');
@@ -61,7 +62,7 @@ export function RegisterManagerModal({ regions, lang, onClose, onRegistered }: R
         email: values.email.trim(),
         region: values.region,
         preferredLang,
-      });
+      }, actorName);
       if (result.ok) {
         onRegistered(result.manager);
         return;

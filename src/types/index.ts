@@ -12,24 +12,55 @@ export interface RegionalManagerAccount {
 
 export type RegionalManagerInput = Omit<RegionalManagerAccount, 'id' | 'isActive'>;
 
+export interface Station {
+  id: string;
+  name: string;
+  city: string;
+  region: string;
+  isActive: boolean;
+}
+
+export type StationInput = Pick<Station, 'name' | 'city' | 'region'>;
+
 export interface OfficialRoute {
   id: string;
+  /** City names, as passengers know the route. */
   origin: string;
   destination: string;
+  originStationId: string;
+  originStation: string;
+  destinationStationId: string;
+  destinationStation: string;
   stops: number;
   officialFareEtb: number;
   lastChanged: string;
   changedBy: string;
+  isActive: boolean;
 }
 
+export type AuditAction =
+  | 'CREATE'
+  | 'UPDATE'
+  | 'APPROVE'
+  | 'REJECT'
+  | 'FLAG'
+  | 'CORRECT'
+  | 'REVIEW'
+  | 'DEACTIVATE'
+  | 'RESTORE';
+
 export interface AuditEntry {
-  id: number;
+  id: string;
+  /** UTC, as YYYY-MM-DD HH:MM:SS. */
+  timestamp: string;
+  actor: string;
+  action: AuditAction;
   entityType: string;
   entityId: string;
-  action: string;
-  actorRole: string;
+  oldValue: string;
+  newValue: string;
+  reason?: string;
   channel: string;
-  createdAt: string;
 }
 
 export type TripStatus =

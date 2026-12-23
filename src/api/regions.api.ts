@@ -1,17 +1,7 @@
 import type { RegionalManagerAccount, RegionalManagerInput } from '../types';
+import { recordAudit } from './audit.api';
 import { mockDelay } from './client';
-
-const REGIONS = [
-  'Oromia',
-  'Amhara',
-  'Sidama',
-  'Addis Ababa City Administration',
-  'Tigray',
-  'Afar',
-  'Somali',
-  'Harari',
-  'Gambela',
-];
+import { REGIONS } from './regions';
 
 let managers: RegionalManagerAccount[] = [
   { id: 'USR-00112', name: 'Hire Bikila', phone: '+251911430982', email: 'hire.bikila@mol.gov.et', region: 'Oromia', preferredLang: 'AO', isActive: true },
@@ -43,7 +33,7 @@ export async function fetchRegionalManagers(): Promise<RegionalManagersData> {
   return { managers, regions: REGIONS };
 }
 
-export async function registerRegionalManager(input: RegionalManagerInput): Promise<RegistrationResult> {
+export async function registerRegionalManager(input: RegionalManagerInput, actorName: string): Promise<RegistrationResult> {
   await mockDelay();
   const conflicts: RegistrationConflict[] = [];
   if (managers.some((m) => m.phone === input.phone)) conflicts.push('phone');
@@ -53,15 +43,23 @@ export async function registerRegionalManager(input: RegionalManagerInput): Prom
 
   const manager = { ...input, id: `USR-${String(nextUserNumber++).padStart(5, '0')}`, isActive: true };
   managers = [...managers, manager];
+  recordAudit({
+    actor: actorName, action: 'CREATE', entityType: 'Users', entityId: manager.id, oldValue: '',
+    newValue: `Regional Manager ${manager.name}, ${manager.region}`,
+  });
   return { ok: true, manager };
 }
 
 /** Deactivation is a soft delete (SRS 3.5), so an account can be restored while its region is free. */
-export async function setRegionalManagerActive(id: string, isActive: boolean): Promise<StatusResult> {
+export async function setRegionalManagerActive(id: string, isActive: boolean, actorName: string): Promise<StatusResult> {
   await mockDelay();
   const target = managers.find((m) => m.id === id);
   if (!target) throw new Error(`Regional Manager ${id} not found`);
   if (isActive && hasActiveManager(target.region)) return { ok: false, conflict: 'region' };
   managers = managers.map((m) => (m.id === id ? { ...m, isActive } : m));
+  recordAudit({
+    actor: actorName, action: isActive ? 'RESTORE' : 'DEACTIVATE', entityType: 'Users', entityId: id,
+    oldValue: isActive ? 'Deactivated' : 'Active', newValue: isActive ? 'Active' : 'Deactivated',
+  });
   return { ok: true };
 }

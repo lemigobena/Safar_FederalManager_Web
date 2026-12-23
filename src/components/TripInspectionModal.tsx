@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { addFlagReview, type FlaggedTrip, type ReviewOutcome } from '../api/flagged.api';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { Language } from '../types';
+import { addDays, todayInAddisAbaba } from '../utils/dates';
 import { FlagStatusBadge } from './FlagStatusBadge';
 import { FormField } from './FormField';
 import { Modal } from './Modal';
@@ -69,6 +71,10 @@ export function TripInspectionModal({ trip, lang, actorName, onClose, onReviewed
           </div>
         ))}
       </dl>
+
+      <p className="field-hint">
+        <Link className="text-link" to={`/audit?record=${trip.tripId}&from=${addDays(trip.date, -1)}&to=${todayInAddisAbaba()}`}>{t.viewHistory}</Link>
+      </p>
 
       {correction && (
         <section className="modal-section" aria-labelledby="correction-title">

@@ -1,18 +1,22 @@
 import { useState } from 'react';
-import { setRegionalManagerActive } from '../api/regions.api';
 import { TRANSLATIONS } from '../i18n/translations';
-import type { Language, RegionalManagerAccount } from '../types';
+import type { Language } from '../types';
 import { Modal } from './Modal';
 
-interface DeactivateManagerModalProps {
-  manager: RegionalManagerAccount;
+interface ConfirmModalProps {
+  title: string;
+  subtitle: string;
+  text: string;
+  note: string;
+  confirmLabel: string;
   lang: Language;
   onClose: () => void;
-  onDeactivated: () => void;
+  /** Saves the change. The popup stays open with a message if it fails. */
+  onConfirm: () => Promise<void>;
 }
 
-export function DeactivateManagerModal({ manager, lang, onClose, onDeactivated }: DeactivateManagerModalProps) {
-  const { managers: t, common } = TRANSLATIONS[lang];
+export function ConfirmModal({ title, subtitle, text, note, confirmLabel, lang, onClose, onConfirm }: ConfirmModalProps) {
+  const { common } = TRANSLATIONS[lang];
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
 
@@ -20,8 +24,7 @@ export function DeactivateManagerModal({ manager, lang, onClose, onDeactivated }
     setSaving(true);
     setSaveFailed(false);
     try {
-      await setRegionalManagerActive(manager.id, false);
-      onDeactivated();
+      await onConfirm();
     } catch {
       setSaveFailed(true);
       setSaving(false);
@@ -29,14 +32,14 @@ export function DeactivateManagerModal({ manager, lang, onClose, onDeactivated }
   };
 
   return (
-    <Modal title={t.deactivateTitle(manager.name)} subtitle={t.roleAndRegion(manager.region)} onClose={onClose}>
-      <p className="modal-text">{t.deactivateText(manager.region)}</p>
-      <p className="modal-note modal-note-danger">{t.deactivateNote}</p>
+    <Modal title={title} subtitle={subtitle} onClose={onClose}>
+      <p className="modal-text">{text}</p>
+      <p className="modal-note modal-note-danger">{note}</p>
       {saveFailed && <p className="modal-note modal-note-danger" role="alert">{common.saveFailed}</p>}
       <div className="modal-actions">
         <button type="button" className="btn btn-outline" onClick={onClose}>{common.cancel}</button>
         <button type="button" className="btn btn-danger" disabled={saving} onClick={handleConfirm}>
-          {saving ? common.saving : t.deactivate}
+          {saving ? common.saving : confirmLabel}
         </button>
       </div>
     </Modal>

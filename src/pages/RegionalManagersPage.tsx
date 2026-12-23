@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { fetchRegionalManagers, setRegionalManagerActive } from '../api/regions.api';
 import { AuditNotice } from '../components/AuditNotice';
-import { DeactivateManagerModal } from '../components/DeactivateManagerModal';
+import { ConfirmModal } from '../components/ConfirmModal';
 import { LoadStatus } from '../components/LoadStatus';
 import { RegisterManagerModal } from '../components/RegisterManagerModal';
 import { useLoad } from '../hooks/useLoad';
@@ -43,7 +43,7 @@ export function RegionalManagersPage({ lang, actorName }: RegionalManagersPagePr
   const handleRestore = async (manager: RegionalManagerAccount) => {
     setRestoringId(manager.id);
     try {
-      const result = await setRegionalManagerActive(manager.id, true);
+      const result = await setRegionalManagerActive(manager.id, true, actorName);
       if (result.ok) handleSaved('restoredNotice', manager);
       else setNotice({ kind: 'regionTaken', region: manager.region });
     } catch {
@@ -154,16 +154,24 @@ export function RegionalManagersPage({ lang, actorName }: RegionalManagersPagePr
         <RegisterManagerModal
           regions={regions}
           lang={lang}
+          actorName={actorName}
           onClose={() => setRegistering(false)}
           onRegistered={(manager) => handleSaved('registered', manager)}
         />
       )}
       {deactivating && (
-        <DeactivateManagerModal
-          manager={deactivating}
+        <ConfirmModal
+          title={t.deactivateTitle(deactivating.name)}
+          subtitle={t.roleAndRegion(deactivating.region)}
+          text={t.deactivateText(deactivating.region)}
+          note={t.deactivateNote}
+          confirmLabel={t.deactivate}
           lang={lang}
           onClose={() => setDeactivating(null)}
-          onDeactivated={() => handleSaved('deactivatedNotice', deactivating)}
+          onConfirm={async () => {
+            await setRegionalManagerActive(deactivating.id, false, actorName);
+            handleSaved('deactivatedNotice', deactivating);
+          }}
         />
       )}
     </div>

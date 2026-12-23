@@ -1,4 +1,4 @@
-import { todayInAddisAbaba, type IsoDate } from '../utils/dates';
+import { nowInAddisAbaba, type IsoDate } from '../utils/dates';
 
 export interface TripFlag {
   type: 'unapproved' | 'missingData';
@@ -128,12 +128,13 @@ function createTrip(date: IsoDate, day: number, serviceIndex: number, hourIndex:
 
 export function findTrips(from: IsoDate, to: IsoDate): TripRecord[] {
   const start = Date.parse(FIRST_RECORD);
-  const today = todayInAddisAbaba();
+  const now = nowInAddisAbaba();
+  const today = now.slice(0, 10);
   const last = to < today ? to : today;
   const trips: TripRecord[] = [];
   for (let day = 0; ; day++) {
     const date = new Date(start + day * 86_400_000).toISOString().slice(0, 10);
-    if (date > last) return trips;
+    if (date > last) return trips.filter((t) => `${t.date} ${t.time}` <= now);
     if (date < from) continue;
     SERVICES.forEach((_, service) => DEPARTURE_HOURS.forEach((_, hour) => trips.push(createTrip(date, day, service, hour))));
   }

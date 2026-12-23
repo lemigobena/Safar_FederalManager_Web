@@ -7,6 +7,7 @@ export function Sidebar({ lang }: { lang: Language }) {
   const items = [
     { to: '/', label: t.nav.dashboard },
     { to: '/regional-managers', label: t.nav.regionalManagers },
+    { to: '/stations', label: t.nav.stations },
     { to: '/fares', label: t.nav.fares },
     { to: '/reports', label: t.nav.reports },
     { to: '/flagged', label: t.nav.flagged },

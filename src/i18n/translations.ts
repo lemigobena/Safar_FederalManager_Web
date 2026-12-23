@@ -43,6 +43,7 @@ export interface Translations {
   nav: {
     dashboard: string;
     regionalManagers: string;
+    stations: string;
     fares: string;
     reports: string;
     flagged: string;
@@ -171,7 +172,20 @@ export interface Translations {
     stopsInvalid: (max: number) => string;
     nothingChanged: string;
     reasonRequired: string;
-    updated: (route: string) => string;
+    saved: Record<'CREATE' | 'UPDATE' | 'DEACTIVATE' | 'RESTORE', (name: string) => string>;
+    addRoute: string;
+    addRouteSubtitle: string;
+    origin: string;
+    destination: string;
+    chooseStation: string;
+    fareLabel: string;
+    stopsLabel: string;
+    stationRequired: string;
+    sameStation: string;
+    routeTaken: string;
+    stationInactive: string;
+    deactivateText: string;
+    deactivateNote: string;
   };
   filters: {
     label: string;
@@ -250,8 +264,56 @@ export interface Translations {
     statuses: Record<FlagStatus, string>;
     outcomes: Record<ReviewOutcome, string>;
     outcomeHints: Record<ReviewOutcome, string>;
+    viewHistory: string;
     emptyText: (period: string) => string;
     reviewed: (tripId: string) => string;
+  };
+  stations: {
+    title: string;
+    subtitle: string;
+    add: string;
+    addSubtitle: string;
+    name: string;
+    city: string;
+    activeRoutes: string;
+    tableTitle: string;
+    tableSubtitle: string;
+    empty: string;
+    nameRequired: string;
+    cityRequired: string;
+    nameTaken: string;
+    deactivateText: string;
+    deactivateNote: string;
+    counts: (total: number, active: number, deactivated: number) => string;
+    inUse: (name: string, routes: number) => string;
+    saved: Record<'CREATE' | 'DEACTIVATE' | 'RESTORE', (name: string) => string>;
+  };
+  audit: {
+    title: string;
+    subtitle: string;
+    banner: string;
+    tableTitle: string;
+    tableSubtitle: string;
+    timestamp: string;
+    actor: string;
+    action: string;
+    entity: string;
+    change: string;
+    channel: string;
+    recordId: string;
+    recordPlaceholder: string;
+    oldValue: string;
+    newValue: string;
+    reason: string;
+    allActors: string;
+    allEntities: string;
+    allChannels: string;
+    appendOnly: string;
+    exportLog: string;
+    showMore: string;
+    emptyTitle: string;
+    showing: (shown: number, total: number) => string;
+    emptyText: (period: string) => string;
   };
   status: Record<ActivityStatus, string>;
 }
@@ -272,6 +334,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     nav: {
       dashboard: 'Dashboard',
       regionalManagers: 'Regional Managers',
+      stations: 'Stations',
       fares: 'Official Fares',
       reports: 'Ministry Reports',
       flagged: 'Flagged Trips',
@@ -405,7 +468,25 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       stopsInvalid: (max) => `Enter a whole number of stops from 0 to ${max}.`,
       nothingChanged: 'Change the fare or the number of stops before saving.',
       reasonRequired: 'Enter the reason for this change.',
-      updated: (route) => `Official route updated — ${route}`,
+      saved: {
+        CREATE: (name) => `Official route added — ${name}`,
+        UPDATE: (name) => `Official route updated — ${name}`,
+        DEACTIVATE: (name) => `Official route deactivated — ${name}`,
+        RESTORE: (name) => `Official route restored — ${name}`,
+      },
+      addRoute: 'Add route',
+      addRouteSubtitle: 'Creates an official route with its fare',
+      origin: 'From station',
+      destination: 'To station',
+      chooseStation: 'Choose a station',
+      fareLabel: 'Official fare (ETB)',
+      stopsLabel: 'Number of stops',
+      stationRequired: 'Choose a station.',
+      sameStation: 'Choose a different station from the origin.',
+      routeTaken: 'A route between these stations already exists.',
+      stationInactive: 'This route cannot be restored until both of its stations are active.',
+      deactivateText: 'Passengers can no longer book it and drivers can no longer announce trips on it. Trips already recorded are not changed.',
+      deactivateNote: 'Soft delete — the route and its audit history are preserved. It can be restored later.',
     },
     filters: {
       label: 'Filters',
@@ -544,8 +625,60 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         followUp: 'The flag stays open for the station to resolve.',
         falseAlarm: 'The flag is cleared, and the trip and this note stay on record.',
       },
+      viewHistory: 'View audit history of this trip',
       emptyText: (period) => `No departure from ${period} is missing an approval or required data.`,
       reviewed: (tripId) => `Review note saved — ${tripId}`,
+    },
+    stations: {
+      title: 'Official Stations',
+      subtitle: 'Stations used by routes, reports and Station Managers across the country',
+      add: 'Add station',
+      addSubtitle: 'Creates an official station in a region',
+      name: 'Station',
+      city: 'City',
+      activeRoutes: 'Active routes',
+      tableTitle: 'National station list',
+      tableSubtitle: 'Every change is written to Audit_Logs',
+      empty: 'No stations have been set up yet.',
+      nameRequired: 'Enter the station name.',
+      cityRequired: 'Enter the city.',
+      nameTaken: 'This city already has a station with this name.',
+      deactivateText: 'New routes can no longer use this station. Trips already recorded are not changed.',
+      deactivateNote: 'Soft delete — the station and its audit history are preserved. It can be restored later.',
+      counts: (total, active, deactivated) => `${total} ${total === 1 ? 'station' : 'stations'} · ${active} active · ${deactivated} deactivated`,
+      inUse: (name, routes) => `${name} is used by ${routes} active ${routes === 1 ? 'route' : 'routes'}. Deactivate ${routes === 1 ? 'it' : 'them'} on the Official Fares page first.`,
+      saved: {
+        CREATE: (name) => `Station added — ${name}`,
+        DEACTIVATE: (name) => `Station deactivated — ${name}`,
+        RESTORE: (name) => `Station restored — ${name}`,
+      },
+    },
+    audit: {
+      title: 'Immutable Audit Trail',
+      subtitle: 'Append-only — no role, including the Developer, may edit or delete an entry',
+      banner: 'UPDATE and DELETE are revoked on Audit_Logs for every one of the seven roles.',
+      tableTitle: 'Audit stream',
+      tableSubtitle: 'Filter by entity, actor, channel, record or date range',
+      timestamp: 'Timestamp (UTC)',
+      actor: 'Actor',
+      action: 'Action',
+      entity: 'Entity',
+      change: 'Old → New',
+      channel: 'Channel',
+      recordId: 'Record ID',
+      recordPlaceholder: 'Trip or record ID',
+      oldValue: 'Old value',
+      newValue: 'New value',
+      reason: 'Reason',
+      allActors: 'All actors',
+      allEntities: 'All entities',
+      allChannels: 'All channels',
+      appendOnly: 'Append-only · UPDATE / DELETE revoked',
+      exportLog: 'Export log',
+      showMore: 'Show more',
+      emptyTitle: 'No audit entries match these filters',
+      showing: (shown, total) => `Showing ${shown} of ${total} entries`,
+      emptyText: (period) => `Nothing was recorded for these filters in ${period}.`,
     },
     status: {
       Announced: 'Announced',
@@ -575,6 +708,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     nav: {
       dashboard: 'ዳሽቦርድ',
       regionalManagers: 'የክልል ሥራ አስኪያጆች',
+      stations: 'መናኸሪያዎች',
       fares: 'ኦፊሴላዊ ታሪፎች',
       reports: 'የሚኒስቴር ሪፖርቶች',
       flagged: 'ምልክት የተደረገባቸው ጉዞዎች',
@@ -704,7 +838,25 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       stopsInvalid: (max) => `ከ0 እስከ ${max} ያለ ሙሉ የማቆሚያ ቁጥር ያስገቡ።`,
       nothingChanged: 'ከማስቀመጥዎ በፊት ታሪፉን ወይም የማቆሚያ ብዛቱን ይቀይሩ።',
       reasonRequired: 'የዚህን ለውጥ ምክንያት ያስገቡ።',
-      updated: (route) => `ኦፊሴላዊ መስመር ተቀይሯል — ${route}`,
+      saved: {
+        CREATE: (name) => `ኦፊሴላዊ መስመር ተጨምሯል — ${name}`,
+        UPDATE: (name) => `ኦፊሴላዊ መስመር ተቀይሯል — ${name}`,
+        DEACTIVATE: (name) => `ኦፊሴላዊ መስመር ቦዝኗል — ${name}`,
+        RESTORE: (name) => `ኦፊሴላዊ መስመር ተመልሷል — ${name}`,
+      },
+      addRoute: 'መስመር ጨምር',
+      addRouteSubtitle: 'ኦፊሴላዊ መስመር ከነታሪፉ ይፈጥራል',
+      origin: 'ከመናኸሪያ',
+      destination: 'ወደ መናኸሪያ',
+      chooseStation: 'መናኸሪያ ይምረጡ',
+      fareLabel: 'ኦፊሴላዊ ታሪፍ (ETB)',
+      stopsLabel: 'የማቆሚያ ብዛት',
+      stationRequired: 'መናኸሪያ ይምረጡ።',
+      sameStation: 'ከመነሻው የተለየ መናኸሪያ ይምረጡ።',
+      routeTaken: 'በእነዚህ መናኸሪያዎች መካከል መስመር አለ።',
+      stationInactive: 'ሁለቱም መናኸሪያዎች ንቁ እስኪሆኑ ድረስ ይህ መስመር ሊመለስ አይችልም።',
+      deactivateText: 'ተሳፋሪዎች ሊይዙት፣ ሹፌሮችም ጉዞ ሊያሳውቁበት አይችሉም። የተመዘገቡ ጉዞዎች አይቀየሩም።',
+      deactivateNote: 'መስመሩና የኦዲት ታሪኩ ይጠበቃሉ። በኋላ ሊመለስ ይችላል።',
     },
     filters: {
       label: 'ማጣሪያዎች',
@@ -843,8 +995,60 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         followUp: 'ምልክቱ መናኸሪያው እስኪፈታው ክፍት ይቆያል።',
         falseAlarm: 'ምልክቱ ይነሳል፤ ጉዞውና ይህ ማስታወሻ በመዝገብ ይቆያሉ።',
       },
+      viewHistory: 'የዚህን ጉዞ የኦዲት ታሪክ አሳይ',
       emptyText: (period) => `በ${period} ፈቃድ ወይም አስፈላጊ መረጃ የጎደለው ጉዞ የለም።`,
       reviewed: (tripId) => `የግምገማ ማስታወሻ ተቀምጧል — ${tripId}`,
+    },
+    stations: {
+      title: 'ኦፊሴላዊ መናኸሪያዎች',
+      subtitle: 'በመላ አገሪቱ በመስመሮች፣ በሪፖርቶችና በመናኸሪያ ሥራ አስኪያጆች የሚጠቀሙባቸው መናኸሪያዎች',
+      add: 'መናኸሪያ ጨምር',
+      addSubtitle: 'በክልል ውስጥ ኦፊሴላዊ መናኸሪያ ይፈጥራል',
+      name: 'መናኸሪያ',
+      city: 'ከተማ',
+      activeRoutes: 'ንቁ መስመሮች',
+      tableTitle: 'የብሔራዊ መናኸሪያዎች ዝርዝር',
+      tableSubtitle: 'እያንዳንዱ ለውጥ በAudit_Logs ላይ ይመዘገባል',
+      empty: 'እስካሁን የተዘጋጀ መናኸሪያ የለም።',
+      nameRequired: 'የመናኸሪያውን ስም ያስገቡ።',
+      cityRequired: 'ከተማውን ያስገቡ።',
+      nameTaken: 'በዚህ ከተማ በዚህ ስም መናኸሪያ አለ።',
+      deactivateText: 'አዲስ መስመሮች ይህን መናኸሪያ መጠቀም አይችሉም። የተመዘገቡ ጉዞዎች አይቀየሩም።',
+      deactivateNote: 'መናኸሪያውና የኦዲት ታሪኩ ይጠበቃሉ። በኋላ ሊመለስ ይችላል።',
+      counts: (total, active, deactivated) => `${total} መናኸሪያዎች · ${active} ንቁ · ${deactivated} የቦዘኑ`,
+      inUse: (name, routes) => `${name} በ${routes} ንቁ መስመር ጥቅም ላይ ነው። መጀመሪያ በኦፊሴላዊ ታሪፎች ገጽ ላይ መስመሩን ያቦዝኑ።`,
+      saved: {
+        CREATE: (name) => `መናኸሪያ ተጨምሯል — ${name}`,
+        DEACTIVATE: (name) => `መናኸሪያ ቦዝኗል — ${name}`,
+        RESTORE: (name) => `መናኸሪያ ተመልሷል — ${name}`,
+      },
+    },
+    audit: {
+      title: 'የማይለወጥ የኦዲት መዝገብ',
+      subtitle: 'መጨመር ብቻ ይቻላል — ገንቢውን ጨምሮ ማንም ሚና መዝገብ ማስተካከልም ሆነ መሰረዝ አይችልም',
+      banner: 'በAudit_Logs ላይ UPDATE እና DELETE ለሰባቱም ሚናዎች ተከልክለዋል።',
+      tableTitle: 'የኦዲት ዝርዝር',
+      tableSubtitle: 'በአካል፣ በፈጻሚ፣ በመንገድ፣ በመዝገብ ወይም በቀን አጣራ',
+      timestamp: 'ሰዓት (UTC)',
+      actor: 'ፈጻሚ',
+      action: 'ድርጊት',
+      entity: 'አካል',
+      change: 'የቀድሞ → አዲስ',
+      channel: 'መንገድ',
+      recordId: 'የመዝገብ መለያ',
+      recordPlaceholder: 'የጉዞ ወይም የመዝገብ መለያ',
+      oldValue: 'የቀድሞ ዋጋ',
+      newValue: 'አዲስ ዋጋ',
+      reason: 'ምክንያት',
+      allActors: 'ሁሉም ፈጻሚዎች',
+      allEntities: 'ሁሉም አካላት',
+      allChannels: 'ሁሉም መንገዶች',
+      appendOnly: 'መጨመር ብቻ · UPDATE / DELETE ተከልክሏል',
+      exportLog: 'መዝገቡን አውርድ',
+      showMore: 'ተጨማሪ አሳይ',
+      emptyTitle: 'ከእነዚህ ማጣሪያዎች ጋር የሚዛመድ የኦዲት መዝገብ የለም',
+      showing: (shown, total) => `ከ${total} መዝገቦች ${shown} ታይተዋል`,
+      emptyText: (period) => `በ${period} ለእነዚህ ማጣሪያዎች የተመዘገበ ነገር የለም።`,
     },
     status: {
       Announced: 'ታውጇል',
@@ -874,6 +1078,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     nav: {
       dashboard: 'Daashboordii',
       regionalManagers: 'Hoggantoota Naannoo',
+      stations: 'Buufatoota',
       fares: 'Taarifa Idilee',
       reports: 'Gabaasota Ministeeraa',
       flagged: 'Imala Mallatteeffaman',
@@ -1005,7 +1210,25 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       stopsInvalid: (max) => `Lakkoofsa guutuu dhaabbii 0 hanga ${max} galchaa.`,
       nothingChanged: "Olkaa'uu dura taarifa yookaan baay'ina dhaabbii jijjiiraa.",
       reasonRequired: 'Sababa jijjiirama kanaa galchaa.',
-      updated: (route) => `Daandiin idilee jijjiirameera — ${route}`,
+      saved: {
+        CREATE: (name) => `Daandiin idilee dabalameera — ${name}`,
+        UPDATE: (name) => `Daandiin idilee jijjiirameera — ${name}`,
+        DEACTIVATE: (name) => `Daandiin idilee dhaabbateera — ${name}`,
+        RESTORE: (name) => `Daandiin idilee deebi'eera — ${name}`,
+      },
+      addRoute: 'Daandii dabali',
+      addRouteSubtitle: 'Daandii idilee taarifa isaa waliin uuma',
+      origin: 'Buufata irraa',
+      destination: 'Gara buufataa',
+      chooseStation: 'Buufata filadhaa',
+      fareLabel: 'Taarifa idilee (ETB)',
+      stopsLabel: "Baay'ina dhaabbii",
+      stationRequired: 'Buufata filadhaa.',
+      sameStation: "Buufata ka'umsaa irraa adda ta'e filadhaa.",
+      routeTaken: 'Daandiin buufatoota kana gidduu jira.',
+      stationInactive: "Buufatoonni lamaan hojii irra hanga jiranitti daandiin kun deebi'uu hin danda'u.",
+      deactivateText: "Imaltoonni qabachuu, konkolaachiftoonni immoo imala beeksisuu hin danda'an. Imalli galmaa'e hin jijjiiramu.",
+      deactivateNote: "Daandiin fi seenaan odiitii isaa ni eegama. Booda deebi'uu danda'a.",
     },
     filters: {
       label: 'Calaltuuwwan',
@@ -1144,8 +1367,60 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         followUp: "Mallattoon hanga buufatni furutti banaa ta'ee tura.",
         falseAlarm: "Mallattoon ni ka'a; imallii fi yaadannoon kun galmee keessa turu.",
       },
+      viewHistory: 'Seenaa odiitii imala kanaa ilaali',
       emptyText: (period) => `${period} keessatti imalli hayyama yookaan odeeffannoo barbaachisu hir'ate hin jiru.`,
       reviewed: (tripId) => `Yaadannoon gamaaggamaa olkaa'ameera — ${tripId}`,
+    },
+    stations: {
+      title: 'Buufatoota Idilee',
+      subtitle: 'Buufatoota daandiin, gabaasni fi Hoggantoonni Buufataa biyya guutuutti fayyadaman',
+      add: 'Buufata dabali',
+      addSubtitle: 'Naannoo keessatti buufata idilee uuma',
+      name: 'Buufata',
+      city: 'Magaalaa',
+      activeRoutes: 'Daandii hojii irra',
+      tableTitle: 'Tarree buufatoota biyyaalessaa',
+      tableSubtitle: 'Jijjiiramni hundi Audit_Logs keessatti barreeffama',
+      empty: 'Hanga ammaatti buufanni hin qophoofne.',
+      nameRequired: 'Maqaa buufataa galchaa.',
+      cityRequired: 'Magaalaa galchaa.',
+      nameTaken: 'Magaalaan kun buufata maqaa kanaa qaba.',
+      deactivateText: "Daandiin haaraan buufata kana fayyadamuu hin danda'u. Imalli galmaa'e hin jijjiiramu.",
+      deactivateNote: "Buufanni fi seenaan odiitii isaa ni eegama. Booda deebi'uu danda'a.",
+      counts: (total, active, deactivated) => `Buufata ${total} · ${active} hojii irra · ${deactivated} dhaabbate`,
+      inUse: (name, routes) => `${name} daandii hojii irra jiru ${routes}n fayyadama. Dura fuula Taarifa Idilee irratti daandii dhaabaa.`,
+      saved: {
+        CREATE: (name) => `Buufanni dabalameera — ${name}`,
+        DEACTIVATE: (name) => `Buufanni dhaabbateera — ${name}`,
+        RESTORE: (name) => `Buufanni deebi'eera — ${name}`,
+      },
+    },
+    audit: {
+      title: 'Galmee Odiitii Hin Jijjiiramne',
+      subtitle: "Dabaluu qofa — gaheen kamiyyuu, Developer dabalatee, galmee gulaaluu yookaan haquu hin danda'u",
+      banner: 'Audit_Logs irratti UPDATE fi DELETE gahee torban hundaaf dhorkameera.',
+      tableTitle: 'Tarree odiitii',
+      tableSubtitle: 'Qaama, raawwataa, karaa, galmee yookaan guyyaan cali',
+      timestamp: 'Yeroo (UTC)',
+      actor: 'Raawwataa',
+      action: 'Tarkaanfii',
+      entity: 'Qaama',
+      change: 'Duraan → Haaraa',
+      channel: 'Karaa',
+      recordId: 'Lakk. galmee',
+      recordPlaceholder: 'Lakk. imalaa yookaan galmee',
+      oldValue: 'Gatii duraanii',
+      newValue: 'Gatii haaraa',
+      reason: 'Sababa',
+      allActors: 'Raawwattoota hunda',
+      allEntities: 'Qaamolee hunda',
+      allChannels: 'Karaalee hunda',
+      appendOnly: 'Dabaluu qofa · UPDATE / DELETE dhorkaa',
+      exportLog: 'Galmee baasi',
+      showMore: 'Dabalata agarsiisi',
+      emptyTitle: 'Galmeen odiitii calaltuu kanaan walsimu hin jiru',
+      showing: (shown, total) => `Galmee ${total} keessaa ${shown} agarsiifameera`,
+      emptyText: (period) => `${period} keessatti calaltuu kanaaf wanti galmaa'e hin jiru.`,
     },
     status: {
       Announced: 'Beeksifame',

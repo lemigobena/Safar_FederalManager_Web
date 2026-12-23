@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { INITIAL_AUDIT_LOGS } from '../api/audit.api';
 import { clearSession, loadSession } from '../api/auth.api';
 import { loadLanguage, saveLanguage } from '../i18n/language';
 import { ProtectedRoute } from '../components/ProtectedRoute';
@@ -12,6 +11,7 @@ import { LoginPage } from '../pages/LoginPage';
 import { MinistryReportsPage } from '../pages/MinistryReportsPage';
 import { OfficialFaresPage } from '../pages/OfficialFaresPage';
 import { RegionalManagersPage } from '../pages/RegionalManagersPage';
+import { StationsPage } from '../pages/StationsPage';
 import type { FederalUser, Language } from '../types';
 
 export function AppRoutes() {
@@ -52,10 +52,11 @@ export function AppRoutes() {
             path="regional-managers"
             element={<RegionalManagersPage lang={lang} actorName={user?.name ?? ''} />}
           />
+          <Route path="stations" element={<StationsPage lang={lang} actorName={user?.name ?? ''} />} />
           <Route path="fares" element={<OfficialFaresPage lang={lang} actorName={user?.name ?? ''} />} />
           <Route path="reports" element={<MinistryReportsPage lang={lang} actorName={user?.name ?? ''} />} />
           <Route path="flagged" element={<FlaggedTripsPage lang={lang} actorName={user?.name ?? ''} />} />
-          <Route path="audit" element={<AuditLogsPage logs={INITIAL_AUDIT_LOGS} />} />
+          <Route path="audit" element={<AuditLogsPage lang={lang} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
