@@ -13,11 +13,7 @@ interface DashboardLayoutProps {
 
 const SECTION_BY_PATH: Record<string, SectionKey> = {
   '/regional-managers': 'governance',
-  '/stations': 'governance',
-  '/fares': 'governance',
   '/reports': 'reports',
-  '/flagged': 'compliance',
-  '/audit': 'audit',
 };
 
 export function DashboardLayout({ managerName, lang, onLangChange, onLogout }: DashboardLayoutProps) {

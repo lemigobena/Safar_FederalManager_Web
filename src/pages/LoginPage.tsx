@@ -95,8 +95,8 @@ export function LoginPage({ lang, onLangChange, onLogin }: LoginPageProps) {
             <span className="sf-hero-headline-accent">one clear national view.</span>
           </h2>
           <p className="sf-hero-sub">
-            Oversee national transit policies, review regional performance, approve
-            intercity corridors, and generate trusted Ministry of Logistics reports.
+            Manage Regional Managers, compare how every region performs, and
+            generate trusted Ministry of Logistics reports.
           </p>
         </div>
       </header>

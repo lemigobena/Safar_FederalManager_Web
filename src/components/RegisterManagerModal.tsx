@@ -1,28 +1,27 @@
 import { useState, type FormEvent } from 'react';
-import { registerRegionalManager } from '../api/regions.api';
+import { registerRegionalManager } from '../api/managers.api';
 import { LANGUAGES } from '../i18n/language';
 import { TRANSLATIONS } from '../i18n/translations';
-import type { Language, RegionalManagerAccount } from '../types';
+import type { Language, Region, RegionalManagerAccount } from '../types';
 import { isEmail, toEthiopianPhone } from '../utils/validation';
 import { FormField } from './FormField';
 import { Modal } from './Modal';
 
 interface RegisterManagerModalProps {
-  regions: string[];
+  regions: Region[];
   lang: Language;
-  actorName: string;
   onClose: () => void;
-  onRegistered: (manager: RegionalManagerAccount) => void;
+  onRegistered: (manager: RegionalManagerAccount, temporaryPassword: string) => void;
 }
 
-type Field = 'name' | 'phone' | 'email' | 'region';
+type Field = 'name' | 'phone' | 'email' | 'regionId';
 type FieldError = 'missing' | 'taken';
 
-const FIELD_ORDER: Field[] = ['name', 'phone', 'email', 'region'];
+const FIELD_ORDER: Field[] = ['name', 'phone', 'email', 'regionId'];
 
-export function RegisterManagerModal({ regions, lang, actorName, onClose, onRegistered }: RegisterManagerModalProps) {
+export function RegisterManagerModal({ regions, lang, onClose, onRegistered }: RegisterManagerModalProps) {
   const { managers: t, common } = TRANSLATIONS[lang];
-  const [values, setValues] = useState<Record<Field, string>>({ name: '', phone: '', email: '', region: '' });
+  const [values, setValues] = useState<Record<Field, string>>({ name: '', phone: '', email: '', regionId: '' });
   const [preferredLang, setPreferredLang] = useState<Language>('EN');
   const [errors, setErrors] = useState<Partial<Record<Field, FieldError>>>({});
   const [saving, setSaving] = useState(false);
@@ -46,7 +45,7 @@ export function RegisterManagerModal({ regions, lang, actorName, onClose, onRegi
       ...(!values.name.trim() && { name: 'missing' }),
       ...(!phone && { phone: 'missing' }),
       ...(!isEmail(values.email) && { email: 'missing' }),
-      ...(!values.region && { region: 'missing' }),
+      ...(!values.regionId && { regionId: 'missing' }),
     };
     setSaveFailed(false);
     if (!phone || Object.keys(invalid).length > 0) {
@@ -60,11 +59,11 @@ export function RegisterManagerModal({ regions, lang, actorName, onClose, onRegi
         name: values.name.trim(),
         phone,
         email: values.email.trim(),
-        region: values.region,
+        regionId: values.regionId,
         preferredLang,
-      }, actorName);
+      });
       if (result.ok) {
-        onRegistered(result.manager);
+        onRegistered(result.manager, result.temporaryPassword);
         return;
       }
       showErrors(Object.fromEntries(result.conflicts.map((field) => [field, 'taken'])));
@@ -78,7 +77,7 @@ export function RegisterManagerModal({ regions, lang, actorName, onClose, onRegi
     name: { missing: t.nameRequired, taken: t.nameRequired },
     phone: { missing: t.phoneInvalid, taken: t.phoneTaken },
     email: { missing: t.emailInvalid, taken: t.emailTaken },
-    region: { missing: t.regionRequired, taken: t.regionTaken(values.region) },
+    regionId: { missing: t.regionRequired, taken: t.regionRequired },
   };
   const messageFor = (field: Field) => {
     const error = errors[field];
@@ -104,11 +103,11 @@ export function RegisterManagerModal({ regions, lang, actorName, onClose, onRegi
         <FormField id="rm-email" label={t.email} error={messageFor('email')}>
           <input {...controlProps('email')} type="email" autoComplete="off" />
         </FormField>
-        <FormField id="rm-region" label={t.region} error={messageFor('region')}>
-          <select {...controlProps('region')}>
+        <FormField id="rm-regionId" label={t.region} error={messageFor('regionId')}>
+          <select {...controlProps('regionId')}>
             <option value="" disabled>{t.chooseRegion}</option>
             {regions.map((region) => (
-              <option key={region} value={region}>{region}</option>
+              <option key={region.id} value={region.id}>{region.name}</option>
             ))}
           </select>
         </FormField>
