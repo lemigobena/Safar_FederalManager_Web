@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { fetchRegions } from '../api/managers.api';
 import { fetchFederalReport, type ReportFilters } from '../api/reports.api';
+import { DailyChart } from '../components/DailyChart';
 import { KpiGrid } from '../components/KpiGrid';
 import { LoadStatus } from '../components/LoadStatus';
 import { PrintableReport } from '../components/PrintableReport';
@@ -11,7 +12,7 @@ import type { FederalReport, Language, Region } from '../types';
 import { downloadCsv } from '../utils/csv';
 import { lastFourteenDays, todayInAddisAbaba } from '../utils/dates';
 import { formatCompactEtb, formatCount, formatLongDate, formatPeriod } from '../utils/format';
-import { buildReportTable, percentFilled, REPORT_TYPES, type ReportType } from '../utils/reportTable';
+import { buildReportTable, CHART_MEASURE, percentFilled, REPORT_TYPES, type ReportType } from '../utils/reportTable';
 
 interface ReportsPageProps {
   lang: Language;
@@ -124,10 +125,12 @@ function ReportContent({ type, report, regionName, upToDate, datesValid, lang, a
   const t = TRANSLATIONS[lang].reports;
   const [printedAt, setPrintedAt] = useState<Date | null>(null);
   const table = buildReportTable(type, report, lang);
+  const measure = CHART_MEASURE[type];
   const isEmpty = type === 'managerActivity' ? report.managers.length === 0 : report.totals.departures === 0;
   const canExport = upToDate && datesValid && !isEmpty;
   const details = `${formatPeriod(report.from, report.to, lang)} · ${regionName}`;
   const fileName = `safar-federal-${type.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}_${report.from}_${report.to}`;
+  const measureLabel = measure === 'departures' || measure === 'interRegional' || !measure ? t.types[type] : t.columns[measure];
 
   const handlePrint = () => {
     const pageTitle = document.title;
@@ -151,6 +154,15 @@ function ReportContent({ type, report, regionName, upToDate, datesValid, lang, a
           { label: t.types.interRegional, value: formatCount(report.totals.interRegional) },
         ]}
       />
+
+      {measure && !isEmpty && (
+        <DailyChart
+          title={t.chartTitle(measureLabel)}
+          subtitle={t.chartSubtitle}
+          days={report.days}
+          measure={measure}
+        />
+      )}
 
       <section className="card section-card" aria-labelledby="report-title">
         <div className="section-card-head">
