@@ -11,17 +11,19 @@ interface LoginPageProps {
   lang: Language;
   onLangChange: (lang: Language) => void;
   onLogin: (user: FederalUser) => void;
+  /** The server ended the last session, so the page says why the user is back here. */
+  sessionEnded: boolean;
 }
 
 type EmailError = 'emailRequired' | 'emailInvalid';
-type FormError = LoginFailure | { code: 'UNAVAILABLE' };
+type FormError = LoginFailure | { code: 'UNAVAILABLE' | 'SESSION_ENDED' };
 
 function validateEmail(email: string): EmailError | null {
   if (!email.trim()) return 'emailRequired';
   return isEmail(email) ? null : 'emailInvalid';
 }
 
-export function LoginPage({ lang, onLangChange, onLogin }: LoginPageProps) {
+export function LoginPage({ lang, onLangChange, onLogin, sessionEnded }: LoginPageProps) {
   const t = TRANSLATIONS[lang].login;
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -30,7 +32,7 @@ export function LoginPage({ lang, onLangChange, onLogin }: LoginPageProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [emailError, setEmailError] = useState<EmailError | null>(null);
   const [passwordMissing, setPasswordMissing] = useState(false);
-  const [formError, setFormError] = useState<FormError | null>(null);
+  const [formError, setFormError] = useState<FormError | null>(sessionEnded ? { code: 'SESSION_ENDED' } : null);
   const time = useDayNightCycle();
   const [submitting, setSubmitting] = useState(false);
 
@@ -66,7 +68,13 @@ export function LoginPage({ lang, onLangChange, onLogin }: LoginPageProps) {
   const formErrorText = (error: FormError) => {
     switch (error.code) {
       case 'INVALID_CREDENTIALS':
-        return t.invalidCredentials(error.attemptsLeft);
+        return t.invalidCredentials;
+      case 'ACCOUNT_DISABLED':
+        return t.accountDisabled;
+      case 'TOO_MANY_REQUESTS':
+        return t.tooManyRequests;
+      case 'SESSION_ENDED':
+        return t.sessionEnded;
       case 'ACCOUNT_LOCKED':
         return t.lockedOut(error.minutesLeft);
       case 'UNAVAILABLE':

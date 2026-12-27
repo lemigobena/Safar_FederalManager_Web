@@ -41,7 +41,10 @@ export interface Translations {
     emailRequired: string;
     emailInvalid: string;
     passwordRequired: string;
-    invalidCredentials: (attemptsLeft: number) => string;
+    invalidCredentials: string;
+    accountDisabled: string;
+    tooManyRequests: string;
+    sessionEnded: string;
     lockedOut: (minutes: number) => string;
     unavailable: string;
   };
@@ -168,8 +171,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       emailRequired: 'Enter your email address.',
       emailInvalid: 'Enter a valid email address, such as name@mol.gov.et.',
       passwordRequired: 'Enter your password.',
-      invalidCredentials: (n) =>
-        `Invalid credentials. ${n} ${n === 1 ? 'attempt' : 'attempts'} remaining before a 15-minute lockout.`,
+      invalidCredentials: 'Wrong email or password. Five wrong passwords in a row lock the account for 15 minutes.',
+      accountDisabled: 'This account is disabled. Contact the Developer role.',
+      tooManyRequests: 'Too many sign-in attempts. Wait a few minutes and try again.',
+      sessionEnded: 'Your session has ended. Sign in again.',
       lockedOut: (m) =>
         `Account locked after too many failed attempts. Try again in ${m} ${m === 1 ? 'minute' : 'minutes'}.`,
       unavailable: 'Sign-in is unavailable right now. Try again.',
@@ -322,7 +327,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       emailRequired: 'የኢሜይል አድራሻዎን ያስገቡ።',
       emailInvalid: 'ትክክለኛ የኢሜይል አድራሻ ያስገቡ፣ ለምሳሌ name@mol.gov.et።',
       passwordRequired: 'የይለፍ ቃልዎን ያስገቡ።',
-      invalidCredentials: (n) => `የተሳሳተ መረጃ። ለ15 ደቂቃ ከመቆለፉ በፊት ${n} ሙከራ ቀርቷል።`,
+      invalidCredentials: 'ኢሜይል ወይም የይለፍ ቃል የተሳሳተ ነው። በተከታታይ አምስት ጊዜ ከተሳሳቱ መለያው ለ15 ደቂቃ ይቆለፋል።',
+      accountDisabled: 'ይህ መለያ ተሰናክሏል። የDeveloper ሚናን ያነጋግሩ።',
+      tooManyRequests: 'በጣም ብዙ የመግቢያ ሙከራዎች ተደርገዋል። ጥቂት ደቂቃዎች ጠብቀው እንደገና ይሞክሩ።',
+      sessionEnded: 'የመግቢያ ጊዜዎ አብቅቷል። እንደገና ይግቡ።',
       lockedOut: (m) => `ከብዙ ያልተሳኩ ሙከራዎች በኋላ መለያው ተቆልፏል። ከ${m} ደቂቃ በኋላ እንደገና ይሞክሩ።`,
       unavailable: 'አሁን መግባት አይቻልም። እንደገና ይሞክሩ።',
     },
@@ -473,8 +481,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       emailRequired: 'Teessoo imeelii keessan galchaa.',
       emailInvalid: 'Teessoo imeelii sirrii galchaa, fakkeenyaaf name@mol.gov.et.',
       passwordRequired: 'Jecha darbii keessan galchaa.',
-      invalidCredentials: (n) =>
-        `Odeeffannoon dogoggora. Daqiiqaa 15f cufamuu dura yaaliin ${n} hafe.`,
+      invalidCredentials: 'Imeelii yookaan jechi darbii dogoggora. Yoo yeroo shan walitti aansuun dogoggortan herregni daqiiqaa 15f cufama.',
+      accountDisabled: "Herregni kun hojiin ala ta'eera. Gahee Developer qunnamaa.",
+      tooManyRequests: "Yaaliin seenuu baay'ateera. Daqiiqaa muraasa eegaatii irra deebi'aa yaalaa.",
+      sessionEnded: "Yeroon seensa keessanii xumurameera. Irra deebi'aa seenaa.",
       lockedOut: (m) =>
         `Yaalii milkaa'uu dhabe baay'een herregni cufameera. Daqiiqaa ${m} booda irra deebi'aa yaalaa.`,
       unavailable: "Amma seenuun hin danda'amu. Irra deebi'aa yaalaa.",

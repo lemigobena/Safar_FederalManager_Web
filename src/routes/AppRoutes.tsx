@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { clearSession, loadSession } from '../api/auth.api';
+import { onSessionEnded } from '../api/client';
+import { clearSession, loadSession } from '../api/session';
 import { loadLanguage, saveLanguage } from '../i18n/language';
 import { ProtectedRoute } from '../components/ProtectedRoute';
 import { DashboardLayout } from '../layouts/DashboardLayout';
@@ -11,10 +12,25 @@ import { RegionalManagersPage } from '../pages/RegionalManagersPage';
 import type { FederalUser, Language } from '../types';
 
 export function AppRoutes() {
-  const [user, setUser] = useState<FederalUser | null>(loadSession);
+  const [user, setUser] = useState<FederalUser | null>(() => loadSession()?.user ?? null);
+  const [sessionEnded, setSessionEnded] = useState(false);
   const [lang, setLang] = useState<Language>(loadLanguage);
 
   useEffect(() => saveLanguage(lang), [lang]);
+
+  useEffect(
+    () =>
+      onSessionEnded(() => {
+        setSessionEnded(true);
+        setUser(null);
+      }),
+    [],
+  );
+
+  const handleLogin = (signedIn: FederalUser) => {
+    setSessionEnded(false);
+    setUser(signedIn);
+  };
 
   const handleLogout = () => {
     clearSession();
@@ -27,7 +43,11 @@ export function AppRoutes() {
         <Route
           path="/login"
           element={
-            user ? <Navigate to="/" replace /> : <LoginPage lang={lang} onLangChange={setLang} onLogin={setUser} />
+            user ? (
+              <Navigate to="/" replace />
+            ) : (
+              <LoginPage lang={lang} onLangChange={setLang} onLogin={handleLogin} sessionEnded={sessionEnded} />
+            )
           }
         />
         <Route
