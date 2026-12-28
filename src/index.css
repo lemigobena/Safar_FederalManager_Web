@@ -1,7 +1,9 @@
 :root {
-  --safar-teal: #0F5C53;
-  --safar-teal-hover: #147D70;
-  --safar-teal-tint: #CCFBF1;
+  --safar-teal: #0f5c53;
+  --safar-teal-dark: #0a463f;
+  --safar-teal-hover: #147d70;
+  --safar-teal-tint: #ccf5e8;
+  --safar-teal-soft: #e6f7f2;
   --safar-amber: #D97706;
   --safar-amber-tint: #FEF3C7;
   --safar-bg: #F8FAFC;
@@ -9,8 +11,8 @@
   --safar-ink: #0F172A;
   --safar-muted: #475569;
   --safar-border: #E2E8F0;
-  --role-accent: #065F46;
-  --role-accent-bg: #ECFDF5;
+  --role-accent: var(--safar-teal);
+  --role-accent-bg: var(--safar-teal-soft);
   font-family: "Inter", "Noto Sans Ethiopic", system-ui, -apple-system, sans-serif;
   color: var(--safar-ink);
   background: var(--safar-bg);
