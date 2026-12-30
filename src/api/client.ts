@@ -57,8 +57,3 @@ export async function request<T>(path: string, options: { method?: 'POST'; body?
     answer?.error?.details,
   );
 }
-
-/** Stands in for network latency on the pages that still use sample figures. */
-export function mockDelay(ms = 350): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}

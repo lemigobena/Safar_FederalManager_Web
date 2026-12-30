@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { fetchRegions } from '../api/managers.api';
-import { fetchFederalReport, type ReportFilters } from '../api/reports.api';
+import { fetchFederalReport, MAX_REPORT_DAYS, type ReportFilters } from '../api/reports.api';
 import { DailyChart } from '../components/DailyChart';
 import { KpiGrid } from '../components/KpiGrid';
 import { LoadStatus } from '../components/LoadStatus';
@@ -10,7 +10,7 @@ import { useLoad } from '../hooks/useLoad';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { FederalReport, Language, Region } from '../types';
 import { downloadCsv } from '../utils/csv';
-import { lastFourteenDays, todayInAddisAbaba } from '../utils/dates';
+import { addDays, lastFourteenDays, todayInAddisAbaba } from '../utils/dates';
 import { formatCompactEtb, formatCount, formatLongDate, formatPeriod } from '../utils/format';
 import { buildReportTable, CHART_MEASURE, percentFilled, REPORT_TYPES, type ReportType } from '../utils/reportTable';
 
@@ -19,12 +19,13 @@ interface ReportsPageProps {
   actorName: string;
 }
 
-type RangeError = 'dateRequired' | 'endBeforeStart' | 'futureDate';
+type RangeError = 'dateRequired' | 'endBeforeStart' | 'futureDate' | 'periodTooLong';
 
 function checkRange(from: string, to: string, today: string): RangeError | null {
   if (!from || !to) return 'dateRequired';
   if (to < from) return 'endBeforeStart';
-  return to > today ? 'futureDate' : null;
+  if (to > today) return 'futureDate';
+  return addDays(from, MAX_REPORT_DAYS) <= to ? 'periodTooLong' : null;
 }
 
 export function ReportsPage({ lang, actorName }: ReportsPageProps) {

@@ -125,6 +125,7 @@ export interface Translations {
     dateRequired: string;
     endBeforeStart: string;
     futureDate: string;
+    periodTooLong: string;
     empty: string;
     total: string;
     updating: string;
@@ -257,6 +258,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       dateRequired: 'Choose both dates.',
       endBeforeStart: 'The end date must be on or after the start date.',
       futureDate: 'The dates can’t be in the future.',
+      periodTooLong: 'Choose a period of one year or less.',
       empty: 'No records match the selected filters.',
       total: 'Total',
       updating: 'Updating…',
@@ -411,6 +413,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       dateRequired: 'ሁለቱንም ቀናት ይምረጡ።',
       endBeforeStart: 'የመጨረሻው ቀን ከመጀመሪያው ቀን በፊት መሆን አይችልም።',
       futureDate: 'ቀናቱ ወደፊት መሆን አይችሉም።',
+      periodTooLong: 'የአንድ ዓመት ወይም ከዚያ ያነሰ ጊዜ ይምረጡ።',
       empty: 'ከተመረጡት ማጣሪያዎች ጋር የሚዛመድ መዝገብ የለም።',
       total: 'ድምር',
       updating: 'በማዘመን ላይ…',
@@ -566,6 +569,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       dateRequired: 'Guyyoota lamaanuu filadhaa.',
       endBeforeStart: "Guyyaan dhumaa guyyaa jalqabaa dura ta'uu hin danda'u.",
       futureDate: "Guyyoonni gara fuulduraa ta'uu hin danda'an.",
+      periodTooLong: 'Yeroo waggaa tokkoo yookaan isaa gadii filadhaa.',
       empty: 'Galmeen calaltuu filatameen walsimu hin jiru.',
       total: "Ida'ama",
       updating: 'Haaromfamaa jira…',
