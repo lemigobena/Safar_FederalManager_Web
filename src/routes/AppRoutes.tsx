@@ -1,8 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { INITIAL_AUDIT_LOGS } from '../api/audit.api';
-import { loginFederalManager } from '../api/auth.api';
-import { INITIAL_OFFICIAL_ROUTES, INITIAL_REGIONAL_MANAGERS } from '../api/regions.api';
+import { clearSession, loadSession } from '../api/auth.api';
+import { loadLanguage, saveLanguage } from '../i18n/language';
 import { ProtectedRoute } from '../components/ProtectedRoute';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { AuditLogsPage } from '../pages/AuditLogsPage';
@@ -10,52 +9,55 @@ import { DashboardPage } from '../pages/DashboardPage';
 import { FlaggedTripsPage } from '../pages/FlaggedTripsPage';
 import { LoginPage } from '../pages/LoginPage';
 import { MinistryReportsPage } from '../pages/MinistryReportsPage';
-import { NationalOverviewPage } from '../pages/NationalOverviewPage';
-import type { Language, OfficialRoute, RegionalManagerAccount } from '../types';
+import { OfficialFaresPage } from '../pages/OfficialFaresPage';
+import { RegionalManagersPage } from '../pages/RegionalManagersPage';
+import { StationsPage } from '../pages/StationsPage';
+import type { FederalUser, Language } from '../types';
 
 export function AppRoutes() {
-  const [user, setUser] = useState<ReturnType<typeof loginFederalManager> | null>(() => loginFederalManager(''));
-  const [lang, setLang] = useState<Language>('EN');
-  const [regionalManagers, setRegionalManagers] = useState<RegionalManagerAccount[]>(INITIAL_REGIONAL_MANAGERS);
-  const [routes, setRoutes] = useState<OfficialRoute[]>(INITIAL_OFFICIAL_ROUTES);
+  const [user, setUser] = useState<FederalUser | null>(loadSession);
+  const [lang, setLang] = useState<Language>(loadLanguage);
+
+  useEffect(() => saveLanguage(lang), [lang]);
+
+  const handleLogout = () => {
+    clearSession();
+    setUser(null);
+  };
 
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage onLogin={(e) => setUser(loginFederalManager(e))} />} />
+        <Route
+          path="/login"
+          element={
+            user ? <Navigate to="/" replace /> : <LoginPage lang={lang} onLangChange={setLang} onLogin={setUser} />
+          }
+        />
         <Route
           path="/"
           element={
             <ProtectedRoute isAuthenticated={Boolean(user)}>
               <DashboardLayout
-                ministry={user?.ministry ?? ''}
                 managerName={user?.name ?? ''}
                 lang={lang}
                 onLangChange={setLang}
-                onLogout={() => setUser(null)}
+                onLogout={handleLogout}
               />
             </ProtectedRoute>
           }
         >
-          <Route index element={<DashboardPage regionalManagers={regionalManagers} routes={routes} />} />
+          <Route index element={<DashboardPage lang={lang} />} />
           <Route
-            path="national"
-            element={
-              <NationalOverviewPage
-                regionalManagers={regionalManagers}
-                routes={routes}
-                onUpdateFare={(id, fare) =>
-                  setRoutes((p) => p.map((r) => (r.id === id ? { ...r, officialFareEtb: fare } : r)))
-                }
-                onAddRegionalManager={(rm) =>
-                  setRegionalManagers((p) => [{ ...rm, id: `rm-${Date.now()}`, stationsCount: 0 }, ...p])
-                }
-              />
-            }
+            path="regional-managers"
+            element={<RegionalManagersPage lang={lang} actorName={user?.name ?? ''} />}
           />
-          <Route path="reports" element={<MinistryReportsPage />} />
-          <Route path="flagged" element={<FlaggedTripsPage />} />
-          <Route path="audit" element={<AuditLogsPage logs={INITIAL_AUDIT_LOGS} />} />
+          <Route path="stations" element={<StationsPage lang={lang} actorName={user?.name ?? ''} />} />
+          <Route path="fares" element={<OfficialFaresPage lang={lang} actorName={user?.name ?? ''} />} />
+          <Route path="reports" element={<MinistryReportsPage lang={lang} actorName={user?.name ?? ''} />} />
+          <Route path="flagged" element={<FlaggedTripsPage lang={lang} actorName={user?.name ?? ''} />} />
+          <Route path="audit" element={<AuditLogsPage lang={lang} />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
     </BrowserRouter>
