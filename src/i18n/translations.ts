@@ -1,38 +1,7 @@
-import type { FlagStatus, ReviewOutcome } from '../api/flagged.api';
-import type { ReportGrouping, ReportType } from '../api/reports.api';
-import type { TripFlag } from '../api/reports.mock';
-import type { ActivityStatus, Language } from '../types';
+import type { ReportColumn, ReportType } from '../utils/reportTable';
+import type { Language } from '../types';
 
-export type SectionKey = 'national' | 'governance' | 'reports' | 'compliance' | 'audit';
-
-export type ReportColumn =
-  | 'period'
-  | 'station'
-  | 'region'
-  | 'approved'
-  | 'rejected'
-  | 'flagged'
-  | 'route'
-  | 'trips'
-  | 'passengers'
-  | 'occupancy'
-  | 'trip'
-  | 'departed'
-  | 'plate'
-  | 'driver'
-  | 'hour'
-  | 'requested'
-  | 'offered'
-  | 'difference'
-  | 'balance'
-  | 'approvals'
-  | 'averageMinutes'
-  | 'collected'
-  | 'refunded'
-  | 'net'
-  | 'correctedAt'
-  | 'correctedBy'
-  | 'reason';
+export type SectionKey = 'national' | 'governance' | 'reports';
 
 export interface Translations {
   roleLabel: string;
@@ -43,11 +12,7 @@ export interface Translations {
   nav: {
     dashboard: string;
     regionalManagers: string;
-    stations: string;
-    fares: string;
     reports: string;
-    flagged: string;
-    audit: string;
   };
   common: {
     loading: string;
@@ -76,7 +41,10 @@ export interface Translations {
     emailRequired: string;
     emailInvalid: string;
     passwordRequired: string;
-    invalidCredentials: (attemptsLeft: number) => string;
+    invalidCredentials: string;
+    accountDisabled: string;
+    tooManyRequests: string;
+    sessionEnded: string;
     lockedOut: (minutes: number) => string;
     unavailable: string;
   };
@@ -84,38 +52,38 @@ export interface Translations {
     title: string;
     allRegions: string;
     today: string;
-    approvedDepartures: string;
-    flaggedDepartures: string;
-    faresCollected: string;
-    activeRoutes: string;
-    unitToday: string;
-    unitNational: string;
-    activityTitle: string;
-    activitySubtitle: string;
-    trip: string;
-    route: string;
-    station: string;
-    plate: string;
-    departed: string;
-    status: string;
-    empty: string;
+    departures: string;
+    departuresHint: (interRegional: number) => string;
+    onTime: string;
+    onTimeHint: (onTime: number, departures: number) => string;
+    cancelled: string;
+    cancelledHint: (regions: number) => string;
+    activeManagers: string;
+    activeManagersHint: (suspended: number) => string;
+    regionsTitle: string;
+    corridorsTitle: string;
+    corridorsSubtitle: string;
+    viewReports: string;
+    viewManagers: string;
+    regionsEmpty: string;
+    corridorsEmpty: string;
   };
   managers: {
     title: string;
     subtitle: string;
-    counts: (total: number, active: number, deactivated: number) => string;
+    counts: (total: number, active: number, suspended: number) => string;
     register: string;
     tableTitle: string;
-    tableSubtitle: string;
     name: string;
     region: string;
     phone: string;
+    email: string;
     status: string;
     actions: string;
     active: string;
-    deactivated: string;
-    deactivate: string;
-    restore: string;
+    suspended: string;
+    suspend: string;
+    activate: string;
     empty: string;
     awaitingTitle: string;
     awaitingSubtitle: string;
@@ -124,7 +92,6 @@ export interface Translations {
     registerSubtitle: string;
     fullName: string;
     phoneLabel: string;
-    email: string;
     chooseRegion: string;
     preferredLanguage: string;
     passwordHint: string;
@@ -134,188 +101,43 @@ export interface Translations {
     emailInvalid: string;
     emailTaken: string;
     regionRequired: string;
-    regionTaken: (region: string) => string;
-    deactivateTitle: (name: string) => string;
+    suspendTitle: (name: string) => string;
     roleAndRegion: (region: string) => string;
-    deactivateText: (region: string) => string;
-    deactivateNote: string;
-    registered: (name: string, region: string) => string;
-    deactivatedNotice: (name: string, region: string) => string;
-    restoredNotice: (name: string, region: string) => string;
-  };
-  fares: {
-    title: string;
-    subtitle: string;
-    banner: string;
-    tableTitle: string;
-    tableSubtitle: string;
-    route: string;
-    stops: string;
-    officialFare: string;
-    lastChanged: string;
-    changedBy: string;
-    actions: string;
-    edit: string;
-    empty: string;
-    editTitle: string;
-    stopCount: (stops: number) => string;
-    currentFare: string;
-    newFare: string;
-    currentStops: string;
-    newStops: string;
+    suspendText: string;
     reason: string;
-    warningIntro: string;
-    warningEntry: (change: string) => string;
-    save: string;
-    fareInvalid: string;
-    fareTooHigh: (max: string) => string;
-    stopsInvalid: (max: number) => string;
-    nothingChanged: string;
     reasonRequired: string;
-    saved: Record<'CREATE' | 'UPDATE' | 'DEACTIVATE' | 'RESTORE', (name: string) => string>;
-    addRoute: string;
-    addRouteSubtitle: string;
-    origin: string;
-    destination: string;
-    chooseStation: string;
-    fareLabel: string;
-    stopsLabel: string;
-    stationRequired: string;
-    sameStation: string;
-    routeTaken: string;
-    stationInactive: string;
-    deactivateText: string;
-    deactivateNote: string;
-  };
-  filters: {
-    label: string;
-    route: string;
-    allRoutes: string;
-    period: string;
-    region: string;
-    station: string;
-    allRegions: string;
-    allStations: string;
-    noMatch: string;
-    periodTitle: string;
-    periodSubtitle: string;
-    from: string;
-    to: string;
-    apply: string;
-    dateRequired: string;
-    endBeforeStart: string;
+    registered: (name: string, region: string) => string;
+    temporaryPassword: string;
+    temporaryPasswordHint: string;
+    suspendedNotice: (name: string, region: string) => string;
+    activatedNotice: (name: string, region: string) => string;
   };
   reports: {
     title: string;
     subtitle: string;
-    scope: string;
-    national: string;
-    exportNote: string;
-    reportNumber: (n: number) => string;
-    view: string;
-    rowCount: (n: number) => string;
-    sortHint: string;
     exportCsv: string;
     exportPdf: string;
-    groupBy: string;
-    grouping: Record<ReportGrouping, string>;
-    exportFailed: string;
-    emptyTitle: (period: string) => string;
-    emptyText: string;
-    generated: (date: string, name: string) => string;
-    types: Record<ReportType, { title: string; summary: string }>;
-    columns: Record<ReportColumn, string>;
-    balance: Record<'shortage' | 'oversupply' | 'balanced', string>;
-  };
-  flagged: {
-    title: string;
-    subtitle: string;
-    kpiFlagged: string;
-    kpiCorrected: string;
-    kpiAwaiting: string;
-    unitNational: string;
-    unitByStation: string;
-    unitOpen: string;
-    tableTitle: string;
-    tableSubtitle: string;
-    exportList: string;
-    trip: string;
-    plate: string;
-    driverNid: string;
-    departed: string;
-    passengers: string;
-    flagType: string;
-    allFlagTypes: string;
-    finding: string;
-    status: string;
-    allStatuses: string;
-    actions: string;
-    inspect: string;
-    inspectSubtitle: string;
-    correctionTitle: string;
-    reviewsTitle: string;
-    addReview: string;
-    note: string;
-    noteRequired: string;
-    noteWarning: string;
-    saveReview: string;
-    emptyTitle: string;
-    flagTypes: Record<TripFlag['type'], string>;
-    statuses: Record<FlagStatus, string>;
-    outcomes: Record<ReviewOutcome, string>;
-    outcomeHints: Record<ReviewOutcome, string>;
-    viewHistory: string;
-    emptyText: (period: string) => string;
-    reviewed: (tripId: string) => string;
-  };
-  stations: {
-    title: string;
-    subtitle: string;
-    add: string;
-    addSubtitle: string;
-    name: string;
-    city: string;
-    activeRoutes: string;
-    tableTitle: string;
-    tableSubtitle: string;
+    type: string;
+    from: string;
+    to: string;
+    region: string;
+    allRegions: string;
+    dateRequired: string;
+    endBeforeStart: string;
+    futureDate: string;
+    periodTooLong: string;
     empty: string;
-    nameRequired: string;
-    cityRequired: string;
-    nameTaken: string;
-    deactivateText: string;
-    deactivateNote: string;
-    counts: (total: number, active: number, deactivated: number) => string;
-    inUse: (name: string, routes: number) => string;
-    saved: Record<'CREATE' | 'DEACTIVATE' | 'RESTORE', (name: string) => string>;
+    total: string;
+    updating: string;
+    generated: (date: string, name: string) => string;
+    chartTitle: (measure: string) => string;
+    chartSubtitle: string;
+    asOf: (date: string) => string;
+    onTimeRate: string;
+    previous: (value: string, days: number) => string;
+    types: Record<ReportType, string>;
+    columns: Record<ReportColumn, string>;
   };
-  audit: {
-    title: string;
-    subtitle: string;
-    banner: string;
-    tableTitle: string;
-    tableSubtitle: string;
-    timestamp: string;
-    actor: string;
-    action: string;
-    entity: string;
-    change: string;
-    channel: string;
-    recordId: string;
-    recordPlaceholder: string;
-    oldValue: string;
-    newValue: string;
-    reason: string;
-    allActors: string;
-    allEntities: string;
-    allChannels: string;
-    appendOnly: string;
-    exportLog: string;
-    showMore: string;
-    emptyTitle: string;
-    showing: (shown: number, total: number) => string;
-    emptyText: (period: string) => string;
-  };
-  status: Record<ActivityStatus, string>;
 }
 
 export const TRANSLATIONS: Record<Language, Translations> = {
@@ -324,22 +146,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     signOut: 'Sign out',
     languageSwitcher: 'Language',
     primaryNavigation: 'Primary navigation',
-    sections: {
-      national: 'National',
-      governance: 'Governance',
-      reports: 'Reports',
-      compliance: 'Compliance',
-      audit: 'Audit',
-    },
-    nav: {
-      dashboard: 'Dashboard',
-      regionalManagers: 'Regional Managers',
-      stations: 'Stations',
-      fares: 'Official Fares',
-      reports: 'Ministry Reports',
-      flagged: 'Flagged Trips',
-      audit: 'Audit Log',
-    },
+    sections: { national: 'National', governance: 'Governance', reports: 'Reports' },
+    nav: { dashboard: 'Dashboard', regionalManagers: 'Regional Managers', reports: 'Reports' },
     common: {
       loading: 'Loading…',
       loadFailed: 'This page could not be loaded.',
@@ -367,8 +175,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       emailRequired: 'Enter your email address.',
       emailInvalid: 'Enter a valid email address, such as name@mol.gov.et.',
       passwordRequired: 'Enter your password.',
-      invalidCredentials: (n) =>
-        `Invalid credentials. ${n} ${n === 1 ? 'attempt' : 'attempts'} remaining before a 15-minute lockout.`,
+      invalidCredentials: 'Wrong email or password. Five wrong passwords in a row lock the account for 15 minutes.',
+      accountDisabled: 'This account is disabled. Contact the Developer role.',
+      tooManyRequests: 'Too many sign-in attempts. Wait a few minutes and try again.',
+      sessionEnded: 'Your session has ended. Sign in again.',
       lockedOut: (m) =>
         `Account locked after too many failed attempts. Try again in ${m} ${m === 1 ? 'minute' : 'minutes'}.`,
       unavailable: 'Sign-in is unavailable right now. Try again.',
@@ -377,320 +187,126 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       title: 'National Overview',
       allRegions: 'All regions',
       today: 'Today',
-      approvedDepartures: 'Approved departures',
-      flaggedDepartures: 'Flagged departures',
-      faresCollected: 'Fares collected',
-      activeRoutes: 'Active routes',
-      unitToday: 'today',
-      unitNational: 'national',
-      activityTitle: 'Recent national activity',
-      activitySubtitle: 'Live feed across all regions',
-      trip: 'Trip',
-      route: 'Route',
-      station: 'Station',
-      plate: 'Plate',
-      departed: 'Departed',
-      status: 'Status',
-      empty: 'No departures have been recorded today.',
+      departures: 'Departures today',
+      departuresHint: (n) => `${n} to another region`,
+      onTime: 'On time today',
+      onTimeHint: (n, all) => `${n} of ${all} departures`,
+      cancelled: 'Cancelled today',
+      cancelledHint: (n) => (n === 0 ? 'No region affected' : `In ${n} ${n === 1 ? 'region' : 'regions'}`),
+      activeManagers: 'Active Regional Managers',
+      activeManagersHint: (n) => (n === 0 ? 'None suspended' : `${n} suspended`),
+      regionsTitle: 'Regions today',
+      corridorsTitle: 'Busiest inter-regional routes',
+      corridorsSubtitle: 'Trips from one region to another in the last 7 days',
+      viewReports: 'View reports',
+      viewManagers: 'Manage',
+      regionsEmpty: 'No regions have been set up yet.',
+      corridorsEmpty: 'No inter-regional trips in the last 7 days.',
     },
     managers: {
-      title: 'Regional Manager Accounts',
-      subtitle: 'The Federal Manager registers and deactivates one tier below only — never a Station Manager',
-      counts: (total, active, deactivated) =>
-        `${total} ${total === 1 ? 'account' : 'accounts'} · ${active} active · ${deactivated} deactivated`,
+      title: 'Regional Managers',
+      subtitle: 'Register, suspend and activate the people who manage each region',
+      counts: (total, active, suspended) =>
+        `${total} ${total === 1 ? 'account' : 'accounts'} · ${active} active · ${suspended} suspended`,
       register: 'Register regional manager',
-      tableTitle: 'Accounts one tier below',
-      tableSubtitle: 'Every registration and deactivation is written to Audit_Logs',
-      name: 'Regional Manager',
-      region: 'Region / City Administration',
+      tableTitle: 'Accounts',
+      name: 'Name',
+      region: 'Region',
       phone: 'Phone',
+      email: 'Email',
       status: 'Status',
       actions: 'Actions',
       active: 'Active',
-      deactivated: 'Deactivated',
-      deactivate: 'Deactivate',
-      restore: 'Restore',
+      suspended: 'Suspended',
+      suspend: 'Suspend',
+      activate: 'Activate',
       empty: 'No Regional Managers have been registered yet.',
-      awaitingTitle: 'Regions awaiting a Regional Manager',
-      awaitingSubtitle: 'No account exists one tier below for these jurisdictions — national reports exclude them',
-      awaitingNone: 'Every region has a Regional Manager account.',
+      awaitingTitle: 'Regions without an active Regional Manager',
+      awaitingSubtitle: 'Nobody can manage the stations in these regions until one is registered or activated.',
+      awaitingNone: 'Every region has an active Regional Manager.',
       registerTitle: 'Register Regional Manager',
-      registerSubtitle: 'Creates an account one tier below',
+      registerSubtitle: 'A region can have more than one Regional Manager',
       fullName: 'Full name',
-      phoneLabel: 'Phone (E.164)',
-      email: 'Email',
+      phoneLabel: 'Phone',
       chooseRegion: 'Choose a region',
       preferredLanguage: 'Preferred language',
-      passwordHint: 'No password is set here — the invitee creates one on first sign-in.',
+      passwordHint: 'A temporary password is created for you to pass on.',
       nameRequired: 'Enter the full name.',
       phoneInvalid: 'Enter an Ethiopian mobile number, such as +251914338756.',
-      phoneTaken: 'A user with this phone already exists. Phone must be unique per user.',
+      phoneTaken: 'Another Regional Manager already uses this phone number.',
       emailInvalid: 'Enter a valid email address, such as name@mol.gov.et.',
-      emailTaken: 'A user with this email already exists. Email must be unique per user.',
+      emailTaken: 'Another Regional Manager already uses this email.',
       regionRequired: 'Choose a region.',
-      regionTaken: (region) => `${region} already has an active Regional Manager.`,
-      deactivateTitle: (name) => `Deactivate ${name}?`,
+      suspendTitle: (name) => `Suspend ${name}?`,
       roleAndRegion: (region) => `Regional Manager · ${region}`,
-      deactivateText: (region) =>
-        `${region} will have no active Regional Manager until a replacement is registered. Station Managers in the region keep their accounts and continue working.`,
-      deactivateNote:
-        'Soft delete — the account and its audit history are preserved. The account can be restored later.',
-      registered: (name, region) => `Regional Manager registered — ${name}, ${region}`,
-      deactivatedNotice: (name, region) => `Regional Manager deactivated — ${name}, ${region}`,
-      restoredNotice: (name, region) => `Regional Manager restored — ${name}, ${region}`,
-    },
-    fares: {
-      title: 'Official Fares',
-      subtitle: 'Fares are set by the Federal Manager only — no other role may override them',
-      banner: 'Every change to a fare or its stops writes an UPDATE entry to Audit_Logs, preserving the previous value.',
-      tableTitle: 'Official fare editor',
-      tableSubtitle: 'Route fares in ETB — read-only for every other role',
-      route: 'Route',
-      stops: 'Stops',
-      officialFare: 'Official fare',
-      lastChanged: 'Last changed',
-      changedBy: 'Changed by',
-      actions: 'Actions',
-      edit: 'Edit',
-      empty: 'No official routes have been set up yet.',
-      editTitle: 'Edit official fare and stops',
-      stopCount: (stops) => `${stops} ${stops === 1 ? 'stop' : 'stops'}`,
-      currentFare: 'Current fare',
-      newFare: 'New fare (ETB)',
-      currentStops: 'Current stops',
-      newStops: 'New number of stops',
-      reason: 'Reason for change (required)',
-      warningIntro: 'This change is appended to Audit_Logs as',
-      warningEntry: (change) => `${change} and can never be edited or deleted.`,
-      save: 'Save changes',
-      fareInvalid: 'Enter a fare above 0 ETB with at most two decimals, such as 465.00.',
-      fareTooHigh: (max) => `Enter a fare of ${max} or less.`,
-      stopsInvalid: (max) => `Enter a whole number of stops from 0 to ${max}.`,
-      nothingChanged: 'Change the fare or the number of stops before saving.',
-      reasonRequired: 'Enter the reason for this change.',
-      saved: {
-        CREATE: (name) => `Official route added — ${name}`,
-        UPDATE: (name) => `Official route updated — ${name}`,
-        DEACTIVATE: (name) => `Official route deactivated — ${name}`,
-        RESTORE: (name) => `Official route restored — ${name}`,
-      },
-      addRoute: 'Add route',
-      addRouteSubtitle: 'Creates an official route with its fare',
-      origin: 'From station',
-      destination: 'To station',
-      chooseStation: 'Choose a station',
-      fareLabel: 'Official fare (ETB)',
-      stopsLabel: 'Number of stops',
-      stationRequired: 'Choose a station.',
-      sameStation: 'Choose a different station from the origin.',
-      routeTaken: 'A route between these stations already exists.',
-      stationInactive: 'This route cannot be restored until both of its stations are active.',
-      deactivateText: 'Passengers can no longer book it and drivers can no longer announce trips on it. Trips already recorded are not changed.',
-      deactivateNote: 'Soft delete — the route and its audit history are preserved. It can be restored later.',
-    },
-    filters: {
-      label: 'Filters',
-      route: 'Route',
-      allRoutes: 'All routes',
-      period: 'Period',
-      region: 'Region',
-      station: 'Station',
-      allRegions: 'All regions',
-      allStations: 'All stations',
-      noMatch: 'No records match the selected filters.',
-      periodTitle: 'Choose a period',
-      periodSubtitle: 'Departures on these dates are included',
-      from: 'From',
-      to: 'To',
-      apply: 'Apply period',
-      dateRequired: 'Choose a date.',
-      endBeforeStart: 'The end date must be on or after the start date.',
+      suspendText: 'They are signed out and can’t sign in until you activate the account again. Other managers in the region are not affected.',
+      reason: 'Reason',
+      reasonRequired: 'Enter a reason.',
+      registered: (name, region) => `${name} is registered as a Regional Manager for ${region}.`,
+      temporaryPassword: 'Temporary password',
+      temporaryPasswordHint: 'Give it to them privately. It is shown only once.',
+      suspendedNotice: (name, region) => `${name} (${region}) is suspended.`,
+      activatedNotice: (name, region) => `${name} (${region}) is active again.`,
     },
     reports: {
-      title: 'Ministry Reports',
-      subtitle: 'Seven Ministry reports · scoped to the selected period · export to CSV or PDF',
-      scope: 'Scope',
-      national: 'National',
-      exportNote: 'CSV · PDF export per report',
-      reportNumber: (n) => `Report ${n}`,
-      view: 'View',
-      rowCount: (n) => `${n} ${n === 1 ? 'row' : 'rows'}`,
-      sortHint: 'Choose a column heading to sort',
+      title: 'Reports',
+      subtitle: 'Figures by region. An inter-regional trip counts under the region it leaves.',
       exportCsv: 'Export CSV',
       exportPdf: 'Export PDF',
-      groupBy: 'Group departures by',
-      grouping: { day: 'By day', week: 'By week', month: 'By month' },
-      exportFailed: 'The report could not be exported. Try again.',
-      emptyTitle: (period) => `No records for ${period}`,
-      emptyText: 'Reports are generated from stored departure records. Choose a wider period or another scope.',
+      type: 'Report type',
+      from: 'From',
+      to: 'To',
+      region: 'Region',
+      allRegions: 'All regions',
+      dateRequired: 'Choose both dates.',
+      endBeforeStart: 'The end date must be on or after the start date.',
+      futureDate: 'The dates can’t be in the future.',
+      periodTooLong: 'Choose a period of one year or less.',
+      empty: 'No records match the selected filters.',
+      total: 'Total',
+      updating: 'Updating…',
       generated: (date, name) => `Generated ${date} by ${name}`,
+      chartTitle: (measure) => `${measure} by day`,
+      chartSubtitle: 'For the selected dates and region',
+      asOf: (date) => `As of ${date}`,
+      onTimeRate: 'On time',
+      previous: (value, days) => `${days === 1 ? 'Previous day' : `Previous ${days} days`}: ${value}`,
       types: {
-        departuresByStation: {
-          title: 'Departures by station & period',
-          summary: 'Approved, rejected and flagged departures per station, per day, week or month.',
-        },
-        departuresByRoute: {
-          title: 'Departures by route',
-          summary: 'Total trips, passengers carried and average seat occupancy per route.',
-        },
-        unapprovedDepartures: {
-          title: 'Unapproved departures',
-          summary: 'Trips flagged for departing without approval, with vehicle, driver and station.',
-        },
-        demandAndSupply: {
-          title: 'Demand & supply by time of day',
-          summary: 'Requested vs. offered seats per route and hour, highlighting shortages.',
-        },
-        approvalTime: {
-          title: 'Approval processing time',
-          summary: 'Average time from boarding to approval per station — monitors admin workload.',
-        },
-        paymentsAndRefunds: {
-          title: 'Payments & refunds',
-          summary: 'Fares collected and refunds issued per route and period.',
-        },
-        recordCorrections: {
-          title: 'Record corrections',
-          summary: 'Post-approval corrections made, showing who made them, when and why.',
-        },
+        departures: 'Departures',
+        interRegional: 'Inter-regional trips',
+        punctuality: 'On time and cancellations',
+        demand: 'Travel demand',
+        safety: 'Vehicle and licence safety',
+        coverage: 'Region coverage',
+        managerActivity: 'Regional Manager activity',
       },
       columns: {
-        period: 'Period',
-        station: 'Station',
         region: 'Region',
-        approved: 'Approved',
-        rejected: 'Rejected',
-        flagged: 'Flagged',
-        route: 'Route',
-        trips: 'Trips',
-        passengers: 'Passengers',
-        occupancy: 'Occupancy (%)',
-        trip: 'Trip',
-        departed: 'Departed',
-        plate: 'Plate',
-        driver: 'Driver NID',
-        hour: 'Hour',
-        requested: 'Seats requested',
-        offered: 'Seats offered',
-        difference: 'Difference',
-        balance: 'Balance',
-        approvals: 'Approvals',
-        averageMinutes: 'Average time (min)',
-        collected: 'Collected (ETB)',
-        refunded: 'Refunded (ETB)',
-        net: 'Net (ETB)',
-        correctedAt: 'Corrected at',
-        correctedBy: 'Corrected by',
-        reason: 'Reason',
+        from: 'From region',
+        to: 'To region',
+        departures: 'Departures',
+        withinRegion: 'Within region',
+        interRegional: 'To another region',
+        onTime: 'On time',
+        onTimePct: 'On time (%)',
+        cancelled: 'Cancelled trips',
+        requests: 'Trip requests',
+        seatsRequested: 'Seats requested',
+        vehicles: 'Vehicles',
+        passed: 'Passed inspection',
+        pending: 'Inspection pending',
+        suspended: 'Suspended vehicles',
+        drivers: 'Active drivers',
+        expiredLicences: 'Expired licences',
+        activeManagers: 'Active managers',
+        stations: 'Active stations',
+        stationsWithoutManager: 'Stations without a manager',
+        manager: 'Regional Manager',
+        status: 'Status',
+        assigned: 'Station Managers assigned',
+        removed: 'Station Managers removed',
+        lastAction: 'Last action',
       },
-      balance: { shortage: 'Shortage', oversupply: 'Oversupply', balanced: 'Balanced' },
-    },
-    flagged: {
-      title: 'Flagged Departures',
-      subtitle: 'Trips that departed without an approval decision or with missing data — trip records are read-only at federal scope',
-      kpiFlagged: 'Flagged in this period',
-      kpiCorrected: 'Corrected',
-      kpiAwaiting: 'Awaiting review',
-      unitNational: 'national',
-      unitByStation: 'by station mgr',
-      unitOpen: 'open',
-      tableTitle: 'Flagged departures',
-      tableSubtitle: 'Corrections are recorded by the Station Manager; the original value is always preserved',
-      exportList: 'Export list',
-      trip: 'Trip',
-      plate: 'Plate',
-      driverNid: 'Driver NID',
-      departed: 'Departed',
-      passengers: 'Passengers',
-      flagType: 'Flag',
-      allFlagTypes: 'All flags',
-      finding: 'Finding',
-      status: 'Status',
-      allStatuses: 'All statuses',
-      actions: 'Actions',
-      inspect: 'Inspect',
-      inspectSubtitle: 'Flagged departure · trip details are read-only',
-      correctionTitle: 'Station Manager correction',
-      reviewsTitle: 'Review notes',
-      addReview: 'Add a review note',
-      note: 'Note (required)',
-      noteRequired: 'Enter a review note.',
-      noteWarning: 'This note is appended to Audit_Logs and can never be edited or deleted.',
-      saveReview: 'Save review note',
-      emptyTitle: 'No flagged departures in this period',
-      flagTypes: { unapproved: 'Unapproved departure', missingData: 'Missing data' },
-      statuses: { Flagged: 'Flagged', Corrected: 'Corrected', FalseAlarm: 'False alarm' },
-      outcomes: { followUp: 'Follow-up', falseAlarm: 'False alarm' },
-      outcomeHints: {
-        followUp: 'The flag stays open for the station to resolve.',
-        falseAlarm: 'The flag is cleared, and the trip and this note stay on record.',
-      },
-      viewHistory: 'View audit history of this trip',
-      emptyText: (period) => `No departure from ${period} is missing an approval or required data.`,
-      reviewed: (tripId) => `Review note saved — ${tripId}`,
-    },
-    stations: {
-      title: 'Official Stations',
-      subtitle: 'Stations used by routes, reports and Station Managers across the country',
-      add: 'Add station',
-      addSubtitle: 'Creates an official station in a region',
-      name: 'Station',
-      city: 'City',
-      activeRoutes: 'Active routes',
-      tableTitle: 'National station list',
-      tableSubtitle: 'Every change is written to Audit_Logs',
-      empty: 'No stations have been set up yet.',
-      nameRequired: 'Enter the station name.',
-      cityRequired: 'Enter the city.',
-      nameTaken: 'This city already has a station with this name.',
-      deactivateText: 'New routes can no longer use this station. Trips already recorded are not changed.',
-      deactivateNote: 'Soft delete — the station and its audit history are preserved. It can be restored later.',
-      counts: (total, active, deactivated) => `${total} ${total === 1 ? 'station' : 'stations'} · ${active} active · ${deactivated} deactivated`,
-      inUse: (name, routes) => `${name} is used by ${routes} active ${routes === 1 ? 'route' : 'routes'}. Deactivate ${routes === 1 ? 'it' : 'them'} on the Official Fares page first.`,
-      saved: {
-        CREATE: (name) => `Station added — ${name}`,
-        DEACTIVATE: (name) => `Station deactivated — ${name}`,
-        RESTORE: (name) => `Station restored — ${name}`,
-      },
-    },
-    audit: {
-      title: 'Immutable Audit Trail',
-      subtitle: 'Append-only — no role, including the Developer, may edit or delete an entry',
-      banner: 'UPDATE and DELETE are revoked on Audit_Logs for every one of the seven roles.',
-      tableTitle: 'Audit stream',
-      tableSubtitle: 'Filter by entity, actor, channel, record or date range',
-      timestamp: 'Timestamp (UTC)',
-      actor: 'Actor',
-      action: 'Action',
-      entity: 'Entity',
-      change: 'Old → New',
-      channel: 'Channel',
-      recordId: 'Record ID',
-      recordPlaceholder: 'Trip or record ID',
-      oldValue: 'Old value',
-      newValue: 'New value',
-      reason: 'Reason',
-      allActors: 'All actors',
-      allEntities: 'All entities',
-      allChannels: 'All channels',
-      appendOnly: 'Append-only · UPDATE / DELETE revoked',
-      exportLog: 'Export log',
-      showMore: 'Show more',
-      emptyTitle: 'No audit entries match these filters',
-      showing: (shown, total) => `Showing ${shown} of ${total} entries`,
-      emptyText: (period) => `Nothing was recorded for these filters in ${period}.`,
-    },
-    status: {
-      Announced: 'Announced',
-      Boarding: 'Boarding',
-      Approved: 'Approved',
-      Departed: 'Departed',
-      Arrived: 'Arrived',
-      Delayed: 'Delayed',
-      Rejected: 'Rejected',
-      Cancelled: 'Cancelled',
-      Flagged: 'Flagged',
-      Locked: 'Locked',
     },
   },
   AM: {
@@ -698,22 +314,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     signOut: 'ውጣ',
     languageSwitcher: 'ቋንቋ',
     primaryNavigation: 'ዋና ማውጫ',
-    sections: {
-      national: 'ብሔራዊ',
-      governance: 'አስተዳደር',
-      reports: 'ሪፖርቶች',
-      compliance: 'ተገዢነት',
-      audit: 'ኦዲት',
-    },
-    nav: {
-      dashboard: 'ዳሽቦርድ',
-      regionalManagers: 'የክልል ሥራ አስኪያጆች',
-      stations: 'መናኸሪያዎች',
-      fares: 'ኦፊሴላዊ ታሪፎች',
-      reports: 'የሚኒስቴር ሪፖርቶች',
-      flagged: 'ምልክት የተደረገባቸው ጉዞዎች',
-      audit: 'የኦዲት መዝገብ',
-    },
+    sections: { national: 'ብሔራዊ', governance: 'አስተዳደር', reports: 'ሪፖርቶች' },
+    nav: { dashboard: 'ዳሽቦርድ', regionalManagers: 'የክልል ሥራ አስኪያጆች', reports: 'ሪፖርቶች' },
     common: {
       loading: 'በመጫን ላይ…',
       loadFailed: 'ይህን ገጽ መጫን አልተቻለም።',
@@ -741,7 +343,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       emailRequired: 'የኢሜይል አድራሻዎን ያስገቡ።',
       emailInvalid: 'ትክክለኛ የኢሜይል አድራሻ ያስገቡ፣ ለምሳሌ name@mol.gov.et።',
       passwordRequired: 'የይለፍ ቃልዎን ያስገቡ።',
-      invalidCredentials: (n) => `የተሳሳተ መረጃ። ለ15 ደቂቃ ከመቆለፉ በፊት ${n} ሙከራ ቀርቷል።`,
+      invalidCredentials: 'ኢሜይል ወይም የይለፍ ቃል የተሳሳተ ነው። በተከታታይ አምስት ጊዜ ከተሳሳቱ መለያው ለ15 ደቂቃ ይቆለፋል።',
+      accountDisabled: 'ይህ መለያ ተሰናክሏል። የDeveloper ሚናን ያነጋግሩ።',
+      tooManyRequests: 'በጣም ብዙ የመግቢያ ሙከራዎች ተደርገዋል። ጥቂት ደቂቃዎች ጠብቀው እንደገና ይሞክሩ።',
+      sessionEnded: 'የመግቢያ ጊዜዎ አብቅቷል። እንደገና ይግቡ።',
       lockedOut: (m) => `ከብዙ ያልተሳኩ ሙከራዎች በኋላ መለያው ተቆልፏል። ከ${m} ደቂቃ በኋላ እንደገና ይሞክሩ።`,
       unavailable: 'አሁን መግባት አይቻልም። እንደገና ይሞክሩ።',
     },
@@ -749,318 +354,125 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       title: 'ብሔራዊ አጠቃላይ እይታ',
       allRegions: 'ሁሉም ክልሎች',
       today: 'ዛሬ',
-      approvedDepartures: 'የጸደቁ መነሻዎች',
-      flaggedDepartures: 'ምልክት የተደረገባቸው መነሻዎች',
-      faresCollected: 'የተሰበሰበ ታሪፍ',
-      activeRoutes: 'ንቁ መስመሮች',
-      unitToday: 'ዛሬ',
-      unitNational: 'በአገር አቀፍ',
-      activityTitle: 'የቅርብ ጊዜ ብሔራዊ እንቅስቃሴ',
-      activitySubtitle: 'ከሁሉም ክልሎች የቀጥታ መረጃ',
-      trip: 'ጉዞ',
-      route: 'መስመር',
-      station: 'መናኸሪያ',
-      plate: 'ሰሌዳ',
-      departed: 'የተነሳበት',
-      status: 'ሁኔታ',
-      empty: 'ዛሬ ምንም መነሻ አልተመዘገበም።',
+      departures: 'የዛሬ መነሻዎች',
+      departuresHint: (n) => `${n} ወደ ሌላ ክልል`,
+      onTime: 'ዛሬ በሰዓቱ የተነሱ',
+      onTimeHint: (n, all) => `ከ${all} መነሻዎች ${n}`,
+      cancelled: 'ዛሬ የተሰረዙ',
+      cancelledHint: (n) => (n === 0 ? 'የተጎዳ ክልል የለም' : `በ${n} ክልል`),
+      activeManagers: 'ንቁ የክልል ሥራ አስኪያጆች',
+      activeManagersHint: (n) => (n === 0 ? 'የታገደ የለም' : `${n} የታገዱ`),
+      regionsTitle: 'ክልሎች ዛሬ',
+      corridorsTitle: 'ብዙ ጉዞ ያላቸው የክልል አቋራጭ መስመሮች',
+      corridorsSubtitle: 'ባለፉት 7 ቀናት ከአንድ ክልል ወደ ሌላ የተደረጉ ጉዞዎች',
+      viewReports: 'ሪፖርቶችን አሳይ',
+      viewManagers: 'አስተዳድር',
+      regionsEmpty: 'እስካሁን የተመዘገበ ክልል የለም።',
+      corridorsEmpty: 'ባለፉት 7 ቀናት የክልል አቋራጭ ጉዞ የለም።',
     },
     managers: {
-      title: 'የክልል ሥራ አስኪያጅ መለያዎች',
-      subtitle: 'የፌዴራል ሥራ አስኪያጅ የሚመዘግበውና የሚያቦዝነው አንድ ደረጃ ዝቅ ያለውን ብቻ ነው — የመናኸሪያ ሥራ አስኪያጅን በፍጹም አይደለም',
-      counts: (total, active, deactivated) => `${total} መለያዎች · ${active} ንቁ · ${deactivated} የቦዘኑ`,
+      title: 'የክልል ሥራ አስኪያጆች',
+      subtitle: 'እያንዳንዱን ክልል የሚያስተዳድሩ ሰዎችን ይመዝግቡ፣ ያግዱ እና ያንቁ',
+      counts: (total, active, suspended) => `${total} መለያዎች · ${active} ንቁ · ${suspended} የታገዱ`,
       register: 'የክልል ሥራ አስኪያጅ መዝግብ',
-      tableTitle: 'አንድ ደረጃ ዝቅ ያሉ መለያዎች',
-      tableSubtitle: 'እያንዳንዱ ምዝገባና ማቦዘን በAudit_Logs ላይ ይመዘገባል',
-      name: 'የክልል ሥራ አስኪያጅ',
-      region: 'ክልል / የከተማ አስተዳደር',
+      tableTitle: 'መለያዎች',
+      name: 'ስም',
+      region: 'ክልል',
       phone: 'ስልክ',
+      email: 'ኢሜይል',
       status: 'ሁኔታ',
       actions: 'እርምጃዎች',
       active: 'ንቁ',
-      deactivated: 'የቦዘነ',
-      deactivate: 'አቦዝን',
-      restore: 'መልስ',
+      suspended: 'የታገደ',
+      suspend: 'አግድ',
+      activate: 'አንቃ',
       empty: 'እስካሁን የተመዘገበ የክልል ሥራ አስኪያጅ የለም።',
-      awaitingTitle: 'የክልል ሥራ አስኪያጅ የሚጠብቁ ክልሎች',
-      awaitingSubtitle: 'ለእነዚህ ክልሎች መለያ የለም — ብሔራዊ ሪፖርቶች አያካትቷቸውም',
-      awaitingNone: 'ሁሉም ክልሎች የክልል ሥራ አስኪያጅ መለያ አላቸው።',
+      awaitingTitle: 'ንቁ የክልል ሥራ አስኪያጅ የሌላቸው ክልሎች',
+      awaitingSubtitle: 'ሥራ አስኪያጅ እስኪመዘገብ ወይም እስኪነቃ ድረስ በእነዚህ ክልሎች ያሉ መናኸሪያዎችን የሚያስተዳድር የለም።',
+      awaitingNone: 'ሁሉም ክልሎች ንቁ የክልል ሥራ አስኪያጅ አላቸው።',
       registerTitle: 'የክልል ሥራ አስኪያጅ መዝግብ',
-      registerSubtitle: 'አንድ ደረጃ ዝቅ ያለ መለያ ይፈጥራል',
+      registerSubtitle: 'አንድ ክልል ከአንድ በላይ ሥራ አስኪያጅ ሊኖረው ይችላል',
       fullName: 'ሙሉ ስም',
-      phoneLabel: 'ስልክ (E.164)',
-      email: 'ኢሜይል',
+      phoneLabel: 'ስልክ',
       chooseRegion: 'ክልል ይምረጡ',
       preferredLanguage: 'ተመራጭ ቋንቋ',
-      passwordHint: 'እዚህ የይለፍ ቃል አይቀመጥም — ተጋባዡ ለመጀመሪያ ጊዜ ሲገባ ይፈጥራል።',
+      passwordHint: 'ለሥራ አስኪያጁ የሚሰጡት ጊዜያዊ የይለፍ ቃል ይፈጠራል።',
       nameRequired: 'ሙሉ ስም ያስገቡ።',
       phoneInvalid: 'የኢትዮጵያ ሞባይል ቁጥር ያስገቡ፣ ለምሳሌ +251914338756።',
-      phoneTaken: 'በዚህ ስልክ የተመዘገበ ተጠቃሚ አለ። ስልክ ለእያንዳንዱ ተጠቃሚ ልዩ መሆን አለበት።',
+      phoneTaken: 'ይህን ስልክ ሌላ የክልል ሥራ አስኪያጅ ይጠቀምበታል።',
       emailInvalid: 'ትክክለኛ የኢሜይል አድራሻ ያስገቡ፣ ለምሳሌ name@mol.gov.et።',
-      emailTaken: 'በዚህ ኢሜይል የተመዘገበ ተጠቃሚ አለ። ኢሜይል ለእያንዳንዱ ተጠቃሚ ልዩ መሆን አለበት።',
+      emailTaken: 'ይህን ኢሜይል ሌላ የክልል ሥራ አስኪያጅ ይጠቀምበታል።',
       regionRequired: 'ክልል ይምረጡ።',
-      regionTaken: (region) => `${region} ንቁ የክልል ሥራ አስኪያጅ አለው።`,
-      deactivateTitle: (name) => `${name} ይቦዝን?`,
+      suspendTitle: (name) => `${name} ይታገድ?`,
       roleAndRegion: (region) => `የክልል ሥራ አስኪያጅ · ${region}`,
-      deactivateText: (region) =>
-        `ምትክ እስኪመዘገብ ድረስ ${region} ንቁ የክልል ሥራ አስኪያጅ አይኖረውም። በክልሉ ያሉ የመናኸሪያ ሥራ አስኪያጆች መለያቸውን ይዘው ሥራቸውን ይቀጥላሉ።`,
-      deactivateNote: 'መለያውና የኦዲት ታሪኩ ይጠበቃሉ። መለያው በኋላ ሊመለስ ይችላል።',
-      registered: (name, region) => `የክልል ሥራ አስኪያጅ ተመዝግቧል — ${name}, ${region}`,
-      deactivatedNotice: (name, region) => `የክልል ሥራ አስኪያጅ ቦዝኗል — ${name}, ${region}`,
-      restoredNotice: (name, region) => `የክልል ሥራ አስኪያጅ ተመልሷል — ${name}, ${region}`,
-    },
-    fares: {
-      title: 'ኦፊሴላዊ ታሪፎች',
-      subtitle: 'ታሪፍ የሚወስነው የፌዴራል ሥራ አስኪያጅ ብቻ ነው — ሌላ ሚና ሊቀይረው አይችልም',
-      banner: 'እያንዳንዱ የታሪፍ ወይም የማቆሚያ ለውጥ የቀድሞውን ዋጋ ጠብቆ በAudit_Logs ላይ የUPDATE መዝገብ ይጽፋል።',
-      tableTitle: 'የኦፊሴላዊ ታሪፍ ማስተካከያ',
-      tableSubtitle: 'የመስመር ታሪፎች በETB — ለሌሎች ሚናዎች ለንባብ ብቻ',
-      route: 'መስመር',
-      stops: 'ማቆሚያዎች',
-      officialFare: 'ኦፊሴላዊ ታሪፍ',
-      lastChanged: 'መጨረሻ የተቀየረው',
-      changedBy: 'የቀየረው',
-      actions: 'እርምጃዎች',
-      edit: 'አስተካክል',
-      empty: 'እስካሁን የተዘጋጀ ኦፊሴላዊ መስመር የለም።',
-      editTitle: 'ኦፊሴላዊ ታሪፍና ማቆሚያዎችን አስተካክል',
-      stopCount: (stops) => `${stops} ማቆሚያ`,
-      currentFare: 'የአሁኑ ታሪፍ',
-      newFare: 'አዲስ ታሪፍ (ETB)',
-      currentStops: 'የአሁኑ ማቆሚያዎች',
-      newStops: 'አዲስ የማቆሚያ ብዛት',
-      reason: 'የለውጡ ምክንያት (ያስፈልጋል)',
-      warningIntro: 'ይህ ለውጥ በAudit_Logs ላይ የሚመዘገበው እንዲህ ነው፦',
-      warningEntry: (change) => `${change} — ሊስተካከልም ሆነ ሊሰረዝ አይችልም።`,
-      save: 'ለውጦችን አስቀምጥ',
-      fareInvalid: 'ከ0 ETB በላይ የሆነ፣ ቢበዛ ሁለት አስርዮሽ ያለው ታሪፍ ያስገቡ፣ ለምሳሌ 465.00።',
-      fareTooHigh: (max) => `${max} ወይም ከዚያ በታች የሆነ ታሪፍ ያስገቡ።`,
-      stopsInvalid: (max) => `ከ0 እስከ ${max} ያለ ሙሉ የማቆሚያ ቁጥር ያስገቡ።`,
-      nothingChanged: 'ከማስቀመጥዎ በፊት ታሪፉን ወይም የማቆሚያ ብዛቱን ይቀይሩ።',
-      reasonRequired: 'የዚህን ለውጥ ምክንያት ያስገቡ።',
-      saved: {
-        CREATE: (name) => `ኦፊሴላዊ መስመር ተጨምሯል — ${name}`,
-        UPDATE: (name) => `ኦፊሴላዊ መስመር ተቀይሯል — ${name}`,
-        DEACTIVATE: (name) => `ኦፊሴላዊ መስመር ቦዝኗል — ${name}`,
-        RESTORE: (name) => `ኦፊሴላዊ መስመር ተመልሷል — ${name}`,
-      },
-      addRoute: 'መስመር ጨምር',
-      addRouteSubtitle: 'ኦፊሴላዊ መስመር ከነታሪፉ ይፈጥራል',
-      origin: 'ከመናኸሪያ',
-      destination: 'ወደ መናኸሪያ',
-      chooseStation: 'መናኸሪያ ይምረጡ',
-      fareLabel: 'ኦፊሴላዊ ታሪፍ (ETB)',
-      stopsLabel: 'የማቆሚያ ብዛት',
-      stationRequired: 'መናኸሪያ ይምረጡ።',
-      sameStation: 'ከመነሻው የተለየ መናኸሪያ ይምረጡ።',
-      routeTaken: 'በእነዚህ መናኸሪያዎች መካከል መስመር አለ።',
-      stationInactive: 'ሁለቱም መናኸሪያዎች ንቁ እስኪሆኑ ድረስ ይህ መስመር ሊመለስ አይችልም።',
-      deactivateText: 'ተሳፋሪዎች ሊይዙት፣ ሹፌሮችም ጉዞ ሊያሳውቁበት አይችሉም። የተመዘገቡ ጉዞዎች አይቀየሩም።',
-      deactivateNote: 'መስመሩና የኦዲት ታሪኩ ይጠበቃሉ። በኋላ ሊመለስ ይችላል።',
-    },
-    filters: {
-      label: 'ማጣሪያዎች',
-      route: 'መስመር',
-      allRoutes: 'ሁሉም መስመሮች',
-      period: 'ጊዜ',
-      region: 'ክልል',
-      station: 'መናኸሪያ',
-      allRegions: 'ሁሉም ክልሎች',
-      allStations: 'ሁሉም መናኸሪያዎች',
-      noMatch: 'ከተመረጡት ማጣሪያዎች ጋር የሚዛመድ መዝገብ የለም።',
-      periodTitle: 'ጊዜ ይምረጡ',
-      periodSubtitle: 'በእነዚህ ቀናት የተደረጉ ጉዞዎች ይካተታሉ',
-      from: 'ከ',
-      to: 'እስከ',
-      apply: 'ጊዜውን ተግብር',
-      dateRequired: 'ቀን ይምረጡ።',
-      endBeforeStart: 'የመጨረሻው ቀን ከመጀመሪያው ቀን በፊት መሆን አይችልም።',
+      suspendText: 'ከሥርዓቱ ይወጣሉ፤ መለያውን እንደገና እስኪያነቁት ድረስም መግባት አይችሉም። በክልሉ ያሉ ሌሎች ሥራ አስኪያጆች አይነኩም።',
+      reason: 'ምክንያት',
+      reasonRequired: 'ምክንያት ያስገቡ።',
+      registered: (name, region) => `${name} ለ${region} የክልል ሥራ አስኪያጅ ሆነው ተመዝግበዋል።`,
+      temporaryPassword: 'ጊዜያዊ የይለፍ ቃል',
+      temporaryPasswordHint: 'በምስጢር ይስጧቸው። የሚታየው አንድ ጊዜ ብቻ ነው።',
+      suspendedNotice: (name, region) => `${name} (${region}) ታግደዋል።`,
+      activatedNotice: (name, region) => `${name} (${region}) እንደገና ንቁ ሆነዋል።`,
     },
     reports: {
-      title: 'የሚኒስቴር ሪፖርቶች',
-      subtitle: 'ሰባት የሚኒስቴር ሪፖርቶች · በተመረጠው ጊዜ የተወሰኑ · ወደ CSV ወይም PDF ይላኩ',
-      scope: 'ወሰን',
-      national: 'ብሔራዊ',
-      exportNote: 'ለእያንዳንዱ ሪፖርት CSV · PDF',
-      reportNumber: (n) => `ሪፖርት ${n}`,
-      view: 'አሳይ',
-      rowCount: (n) => `${n} ረድፎች`,
-      sortHint: 'ለመደርደር የአምድ ርዕስ ይምረጡ',
+      title: 'ሪፖርቶች',
+      subtitle: 'አሃዞች በክልል። የክልል አቋራጭ ጉዞ የሚቆጠረው በሚነሳበት ክልል ነው።',
       exportCsv: 'CSV አውርድ',
       exportPdf: 'PDF አውርድ',
-      groupBy: 'ጉዞዎችን መድብ',
-      grouping: { day: 'በቀን', week: 'በሳምንት', month: 'በወር' },
-      exportFailed: 'ሪፖርቱን ማውጣት አልተቻለም። እንደገና ይሞክሩ።',
-      emptyTitle: (period) => `ለ${period} ምንም መዝገብ የለም`,
-      emptyText: 'ሪፖርቶች የሚዘጋጁት ከተቀመጡ የጉዞ መዝገቦች ነው። ሰፋ ያለ ጊዜ ወይም ሌላ ወሰን ይምረጡ።',
+      type: 'የሪፖርት ዓይነት',
+      from: 'ከ',
+      to: 'እስከ',
+      region: 'ክልል',
+      allRegions: 'ሁሉም ክልሎች',
+      dateRequired: 'ሁለቱንም ቀናት ይምረጡ።',
+      endBeforeStart: 'የመጨረሻው ቀን ከመጀመሪያው ቀን በፊት መሆን አይችልም።',
+      futureDate: 'ቀናቱ ወደፊት መሆን አይችሉም።',
+      periodTooLong: 'የአንድ ዓመት ወይም ከዚያ ያነሰ ጊዜ ይምረጡ።',
+      empty: 'ከተመረጡት ማጣሪያዎች ጋር የሚዛመድ መዝገብ የለም።',
+      total: 'ድምር',
+      updating: 'በማዘመን ላይ…',
       generated: (date, name) => `${date} በ${name} የተዘጋጀ`,
+      chartTitle: (measure) => `${measure} በቀን`,
+      chartSubtitle: 'ለተመረጡት ቀናትና ክልል',
+      asOf: (date) => `እስከ ${date} ባለው ሁኔታ`,
+      onTimeRate: 'በሰዓቱ የተነሱ',
+      previous: (value, days) => `${days === 1 ? 'ከዚያ በፊት የነበረው ቀን' : `ከዚያ በፊት የነበሩት ${days} ቀናት`}፦ ${value}`,
       types: {
-        departuresByStation: {
-          title: 'ጉዞዎች በመናኸሪያና በጊዜ',
-          summary: 'በየመናኸሪያው የጸደቁ፣ ውድቅ የተደረጉና ምልክት የተደረገባቸው ጉዞዎች በቀን፣ በሳምንት ወይም በወር።',
-        },
-        departuresByRoute: {
-          title: 'ጉዞዎች በመስመር',
-          summary: 'በየመስመሩ ጠቅላላ ጉዞዎች፣ የተጓጓዙ ተሳፋሪዎችና አማካይ የመቀመጫ አጠቃቀም።',
-        },
-        unapprovedDepartures: {
-          title: 'ያልጸደቁ ጉዞዎች',
-          summary: 'ያለ ፈቃድ በመነሳታቸው ምልክት የተደረገባቸው ጉዞዎች ከተሽከርካሪ፣ ሹፌርና መናኸሪያ ጋር።',
-        },
-        demandAndSupply: {
-          title: 'ፍላጎትና አቅርቦት በሰዓት',
-          summary: 'በመስመርና በሰዓት የተጠየቁና የቀረቡ መቀመጫዎች፣ እጥረቶችን በማሳየት።',
-        },
-        approvalTime: {
-          title: 'የማጽደቂያ ጊዜ',
-          summary: 'በየመናኸሪያው ከመሳፈር እስከ ማጽደቅ ያለው አማካይ ጊዜ።',
-        },
-        paymentsAndRefunds: {
-          title: 'ክፍያዎችና ተመላሾች',
-          summary: 'በመስመርና በጊዜ የተሰበሰቡ ታሪፎችና የተመለሱ ክፍያዎች።',
-        },
-        recordCorrections: {
-          title: 'የመዝገብ እርማቶች',
-          summary: 'ከጸደቀ በኋላ የተደረጉ እርማቶች፦ ማን፣ መቼና ለምን እንዳደረጋቸው።',
-        },
+        departures: 'መነሻዎች',
+        interRegional: 'የክልል አቋራጭ ጉዞዎች',
+        punctuality: 'በሰዓቱ የተነሱ እና የተሰረዙ',
+        demand: 'የጉዞ ፍላጎት',
+        safety: 'የተሽከርካሪና የመንጃ ፈቃድ ደህንነት',
+        coverage: 'የክልል ሽፋን',
+        managerActivity: 'የክልል ሥራ አስኪያጆች እንቅስቃሴ',
       },
       columns: {
-        period: 'ጊዜ',
-        station: 'መናኸሪያ',
         region: 'ክልል',
-        approved: 'የጸደቁ',
-        rejected: 'ውድቅ የተደረጉ',
-        flagged: 'ምልክት የተደረገባቸው',
-        route: 'መስመር',
-        trips: 'ጉዞዎች',
-        passengers: 'ተሳፋሪዎች',
-        occupancy: 'የመቀመጫ አጠቃቀም (%)',
-        trip: 'ጉዞ',
-        departed: 'የተነሳበት',
-        plate: 'ሰሌዳ',
-        driver: 'የሹፌር መታወቂያ',
-        hour: 'ሰዓት',
-        requested: 'የተጠየቁ መቀመጫዎች',
-        offered: 'የቀረቡ መቀመጫዎች',
-        difference: 'ልዩነት',
-        balance: 'ሚዛን',
-        approvals: 'የጸደቁ ብዛት',
-        averageMinutes: 'አማካይ ጊዜ (ደቂቃ)',
-        collected: 'የተሰበሰበ (ETB)',
-        refunded: 'የተመለሰ (ETB)',
-        net: 'የተጣራ (ETB)',
-        correctedAt: 'የታረመበት',
-        correctedBy: 'ያረመው',
-        reason: 'ምክንያት',
+        from: 'ከክልል',
+        to: 'ወደ ክልል',
+        departures: 'መነሻዎች',
+        withinRegion: 'በክልሉ ውስጥ',
+        interRegional: 'ወደ ሌላ ክልል',
+        onTime: 'በሰዓቱ የተነሱ',
+        onTimePct: 'በሰዓቱ የተነሱ (%)',
+        cancelled: 'የተሰረዙ ጉዞዎች',
+        requests: 'የጉዞ ጥያቄዎች',
+        seatsRequested: 'የተጠየቁ መቀመጫዎች',
+        vehicles: 'ተሽከርካሪዎች',
+        passed: 'ምርመራ ያለፉ',
+        pending: 'ምርመራ የሚጠብቁ',
+        suspended: 'የታገዱ ተሽከርካሪዎች',
+        drivers: 'ንቁ አሽከርካሪዎች',
+        expiredLicences: 'ጊዜው ያለፈባቸው ፈቃዶች',
+        activeManagers: 'ንቁ ሥራ አስኪያጆች',
+        stations: 'ንቁ መናኸሪያዎች',
+        stationsWithoutManager: 'ሥራ አስኪያጅ የሌላቸው መናኸሪያዎች',
+        manager: 'የክልል ሥራ አስኪያጅ',
+        status: 'ሁኔታ',
+        assigned: 'የተመደቡ የመናኸሪያ ሥራ አስኪያጆች',
+        removed: 'የተነሱ የመናኸሪያ ሥራ አስኪያጆች',
+        lastAction: 'የመጨረሻ እርምጃ',
       },
-      balance: { shortage: 'እጥረት', oversupply: 'ትርፍ አቅርቦት', balanced: 'የተመጣጠነ' },
-    },
-    flagged: {
-      title: 'ምልክት የተደረገባቸው ጉዞዎች',
-      subtitle: 'ያለ ፈቃድ ውሳኔ ወይም በጎደለ መረጃ የተነሱ ጉዞዎች — በፌዴራል ደረጃ የጉዞ መዝገቦች ለንባብ ብቻ ናቸው',
-      kpiFlagged: 'በዚህ ጊዜ ምልክት የተደረገባቸው',
-      kpiCorrected: 'የታረሙ',
-      kpiAwaiting: 'ግምገማ የሚጠብቁ',
-      unitNational: 'ብሔራዊ',
-      unitByStation: 'በመናኸሪያ ሥራ አስኪያጅ',
-      unitOpen: 'ክፍት',
-      tableTitle: 'ምልክት የተደረገባቸው ጉዞዎች',
-      tableSubtitle: 'እርማቶችን የሚመዘግበው የመናኸሪያ ሥራ አስኪያጅ ነው፤ የመጀመሪያው ዋጋ ሁልጊዜ ይጠበቃል',
-      exportList: 'ዝርዝሩን አውርድ',
-      trip: 'ጉዞ',
-      plate: 'ሰሌዳ',
-      driverNid: 'የሹፌር መታወቂያ',
-      departed: 'የተነሳበት',
-      passengers: 'ተሳፋሪዎች',
-      flagType: 'ምልክት',
-      allFlagTypes: 'ሁሉም ምልክቶች',
-      finding: 'ግኝት',
-      status: 'ሁኔታ',
-      allStatuses: 'ሁሉም ሁኔታዎች',
-      actions: 'እርምጃዎች',
-      inspect: 'መርምር',
-      inspectSubtitle: 'ምልክት የተደረገበት ጉዞ · ዝርዝሮቹ ለንባብ ብቻ ናቸው',
-      correctionTitle: 'የመናኸሪያ ሥራ አስኪያጅ እርማት',
-      reviewsTitle: 'የግምገማ ማስታወሻዎች',
-      addReview: 'የግምገማ ማስታወሻ ጨምር',
-      note: 'ማስታወሻ (ያስፈልጋል)',
-      noteRequired: 'የግምገማ ማስታወሻ ያስገቡ።',
-      noteWarning: 'ይህ ማስታወሻ በAudit_Logs ላይ ይመዘገባል፤ ሊስተካከልም ሆነ ሊሰረዝ አይችልም።',
-      saveReview: 'ማስታወሻውን አስቀምጥ',
-      emptyTitle: 'በዚህ ጊዜ ምልክት የተደረገበት ጉዞ የለም',
-      flagTypes: { unapproved: 'ያልጸደቀ ጉዞ', missingData: 'የጎደለ መረጃ' },
-      statuses: { Flagged: 'ምልክት የተደረገበት', Corrected: 'የታረመ', FalseAlarm: 'የተሳሳተ ማንቂያ' },
-      outcomes: { followUp: 'ክትትል', falseAlarm: 'የተሳሳተ ማንቂያ' },
-      outcomeHints: {
-        followUp: 'ምልክቱ መናኸሪያው እስኪፈታው ክፍት ይቆያል።',
-        falseAlarm: 'ምልክቱ ይነሳል፤ ጉዞውና ይህ ማስታወሻ በመዝገብ ይቆያሉ።',
-      },
-      viewHistory: 'የዚህን ጉዞ የኦዲት ታሪክ አሳይ',
-      emptyText: (period) => `በ${period} ፈቃድ ወይም አስፈላጊ መረጃ የጎደለው ጉዞ የለም።`,
-      reviewed: (tripId) => `የግምገማ ማስታወሻ ተቀምጧል — ${tripId}`,
-    },
-    stations: {
-      title: 'ኦፊሴላዊ መናኸሪያዎች',
-      subtitle: 'በመላ አገሪቱ በመስመሮች፣ በሪፖርቶችና በመናኸሪያ ሥራ አስኪያጆች የሚጠቀሙባቸው መናኸሪያዎች',
-      add: 'መናኸሪያ ጨምር',
-      addSubtitle: 'በክልል ውስጥ ኦፊሴላዊ መናኸሪያ ይፈጥራል',
-      name: 'መናኸሪያ',
-      city: 'ከተማ',
-      activeRoutes: 'ንቁ መስመሮች',
-      tableTitle: 'የብሔራዊ መናኸሪያዎች ዝርዝር',
-      tableSubtitle: 'እያንዳንዱ ለውጥ በAudit_Logs ላይ ይመዘገባል',
-      empty: 'እስካሁን የተዘጋጀ መናኸሪያ የለም።',
-      nameRequired: 'የመናኸሪያውን ስም ያስገቡ።',
-      cityRequired: 'ከተማውን ያስገቡ።',
-      nameTaken: 'በዚህ ከተማ በዚህ ስም መናኸሪያ አለ።',
-      deactivateText: 'አዲስ መስመሮች ይህን መናኸሪያ መጠቀም አይችሉም። የተመዘገቡ ጉዞዎች አይቀየሩም።',
-      deactivateNote: 'መናኸሪያውና የኦዲት ታሪኩ ይጠበቃሉ። በኋላ ሊመለስ ይችላል።',
-      counts: (total, active, deactivated) => `${total} መናኸሪያዎች · ${active} ንቁ · ${deactivated} የቦዘኑ`,
-      inUse: (name, routes) => `${name} በ${routes} ንቁ መስመር ጥቅም ላይ ነው። መጀመሪያ በኦፊሴላዊ ታሪፎች ገጽ ላይ መስመሩን ያቦዝኑ።`,
-      saved: {
-        CREATE: (name) => `መናኸሪያ ተጨምሯል — ${name}`,
-        DEACTIVATE: (name) => `መናኸሪያ ቦዝኗል — ${name}`,
-        RESTORE: (name) => `መናኸሪያ ተመልሷል — ${name}`,
-      },
-    },
-    audit: {
-      title: 'የማይለወጥ የኦዲት መዝገብ',
-      subtitle: 'መጨመር ብቻ ይቻላል — ገንቢውን ጨምሮ ማንም ሚና መዝገብ ማስተካከልም ሆነ መሰረዝ አይችልም',
-      banner: 'በAudit_Logs ላይ UPDATE እና DELETE ለሰባቱም ሚናዎች ተከልክለዋል።',
-      tableTitle: 'የኦዲት ዝርዝር',
-      tableSubtitle: 'በአካል፣ በፈጻሚ፣ በመንገድ፣ በመዝገብ ወይም በቀን አጣራ',
-      timestamp: 'ሰዓት (UTC)',
-      actor: 'ፈጻሚ',
-      action: 'ድርጊት',
-      entity: 'አካል',
-      change: 'የቀድሞ → አዲስ',
-      channel: 'መንገድ',
-      recordId: 'የመዝገብ መለያ',
-      recordPlaceholder: 'የጉዞ ወይም የመዝገብ መለያ',
-      oldValue: 'የቀድሞ ዋጋ',
-      newValue: 'አዲስ ዋጋ',
-      reason: 'ምክንያት',
-      allActors: 'ሁሉም ፈጻሚዎች',
-      allEntities: 'ሁሉም አካላት',
-      allChannels: 'ሁሉም መንገዶች',
-      appendOnly: 'መጨመር ብቻ · UPDATE / DELETE ተከልክሏል',
-      exportLog: 'መዝገቡን አውርድ',
-      showMore: 'ተጨማሪ አሳይ',
-      emptyTitle: 'ከእነዚህ ማጣሪያዎች ጋር የሚዛመድ የኦዲት መዝገብ የለም',
-      showing: (shown, total) => `ከ${total} መዝገቦች ${shown} ታይተዋል`,
-      emptyText: (period) => `በ${period} ለእነዚህ ማጣሪያዎች የተመዘገበ ነገር የለም።`,
-    },
-    status: {
-      Announced: 'ታውጇል',
-      Boarding: 'በመሳፈር ላይ',
-      Approved: 'ጸድቋል',
-      Departed: 'ተነስቷል',
-      Arrived: 'ደርሷል',
-      Delayed: 'ዘግይቷል',
-      Rejected: 'ውድቅ ተደርጓል',
-      Cancelled: 'ተሰርዟል',
-      Flagged: 'ምልክት ተደርጎበታል',
-      Locked: 'ተቆልፏል',
     },
   },
   AO: {
@@ -1068,22 +480,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     signOut: "Ba'i",
     languageSwitcher: 'Afaan',
     primaryNavigation: 'Baafata ijoo',
-    sections: {
-      national: 'Biyyaalessaa',
-      governance: 'Bulchiinsa',
-      reports: 'Gabaasota',
-      compliance: 'Hordoffii Seeraa',
-      audit: 'Odiitii',
-    },
-    nav: {
-      dashboard: 'Daashboordii',
-      regionalManagers: 'Hoggantoota Naannoo',
-      stations: 'Buufatoota',
-      fares: 'Taarifa Idilee',
-      reports: 'Gabaasota Ministeeraa',
-      flagged: 'Imala Mallatteeffaman',
-      audit: 'Galmee Odiitii',
-    },
+    sections: { national: 'Biyyaalessaa', governance: 'Bulchiinsa', reports: 'Gabaasota' },
+    nav: { dashboard: 'Daashboordii', regionalManagers: 'Hoggantoota Naannoo', reports: 'Gabaasota' },
     common: {
       loading: "Fe'amaa jira…",
       loadFailed: "Fuula kana fe'uun hin danda'amne.",
@@ -1111,8 +509,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       emailRequired: 'Teessoo imeelii keessan galchaa.',
       emailInvalid: 'Teessoo imeelii sirrii galchaa, fakkeenyaaf name@mol.gov.et.',
       passwordRequired: 'Jecha darbii keessan galchaa.',
-      invalidCredentials: (n) =>
-        `Odeeffannoon dogoggora. Daqiiqaa 15f cufamuu dura yaaliin ${n} hafe.`,
+      invalidCredentials: 'Imeelii yookaan jechi darbii dogoggora. Yoo yeroo shan walitti aansuun dogoggortan herregni daqiiqaa 15f cufama.',
+      accountDisabled: "Herregni kun hojiin ala ta'eera. Gahee Developer qunnamaa.",
+      tooManyRequests: "Yaaliin seenuu baay'ateera. Daqiiqaa muraasa eegaatii irra deebi'aa yaalaa.",
+      sessionEnded: "Yeroon seensa keessanii xumurameera. Irra deebi'aa seenaa.",
       lockedOut: (m) =>
         `Yaalii milkaa'uu dhabe baay'een herregni cufameera. Daqiiqaa ${m} booda irra deebi'aa yaalaa.`,
       unavailable: "Amma seenuun hin danda'amu. Irra deebi'aa yaalaa.",
@@ -1121,318 +521,125 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       title: 'Ilaalcha Biyyaalessaa',
       allRegions: 'Naannolee hunda',
       today: "Har'a",
-      approvedDepartures: "Ka'umsa mirkanaa'e",
-      flaggedDepartures: "Ka'umsa mallatteeffame",
-      faresCollected: 'Taarifa sassaabame',
-      activeRoutes: 'Daandiiwwan hojii irra jiran',
-      unitToday: "har'a",
-      unitNational: 'biyyaalessaa',
-      activityTitle: 'Sochii biyyaalessaa dhihoo',
-      activitySubtitle: 'Odeeffannoo kallattii naannolee hunda irraa',
-      trip: 'Imala',
-      route: 'Daandii',
-      station: 'Buufata',
-      plate: 'Gabatee',
-      departed: "Sa'aatii ka'umsaa",
-      status: 'Haala',
-      empty: "Har'a ka'umsi galmaa'e hin jiru.",
+      departures: "Ka'umsa har'aa",
+      departuresHint: (n) => `${n} gara naannoo biraatti`,
+      onTime: "Har'a yeroon kan ka'an",
+      onTimeHint: (n, all) => `Ka'umsa ${all} keessaa ${n}`,
+      cancelled: "Har'a kan haqaman",
+      cancelledHint: (n) => (n === 0 ? 'Naannoon miidhame hin jiru' : `Naannoo ${n} keessatti`),
+      activeManagers: 'Hoggantoota Naannoo hojii irra jiran',
+      activeManagersHint: (n) => (n === 0 ? 'Kan uggurame hin jiru' : `${n} uggurame`),
+      regionsTitle: "Naannolee har'a",
+      corridorsTitle: 'Daandiiwwan naannolee gidduu imala baayyee qaban',
+      corridorsSubtitle: 'Imala guyyoota 7 darban naannoo tokkoo gara naannoo biraatti',
+      viewReports: 'Gabaasota ilaali',
+      viewManagers: 'Bulchi',
+      regionsEmpty: "Hanga ammaatti naannoon galmaa'e hin jiru.",
+      corridorsEmpty: 'Guyyoota 7 darban imalli naannolee gidduu hin jiru.',
     },
     managers: {
-      title: 'Herregoota Hoggantoota Naannoo',
-      subtitle: 'Hogganaan Federaalaa sadarkaa tokko gadi qofa galmeessa, hojii irraas dhaaba — Hogganaa Buufataa gonkumaa miti',
-      counts: (total, active, deactivated) => `Herrega ${total} · ${active} hojii irra · ${deactivated} dhaabbate`,
+      title: 'Hoggantoota Naannoo',
+      subtitle: 'Namoota naannoo tokkoon tokkoo bulchan galmeessi, uggurii fi hojiitti deebisi',
+      counts: (total, active, suspended) => `Herrega ${total} · ${active} hojii irra · ${suspended} uggurame`,
       register: 'Hogganaa naannoo galmeessi',
-      tableTitle: 'Herregoota sadarkaa tokko gadii',
-      tableSubtitle: 'Galmeen fi dhaabuun hundi Audit_Logs keessatti barreeffama',
-      name: 'Hogganaa Naannoo',
-      region: 'Naannoo / Bulchiinsa Magaalaa',
+      tableTitle: 'Herregoota',
+      name: 'Maqaa',
+      region: 'Naannoo',
       phone: 'Bilbila',
+      email: 'Imeelii',
       status: 'Haala',
       actions: 'Tarkaanfiiwwan',
       active: 'Hojii irra',
-      deactivated: 'Dhaabbate',
-      deactivate: 'Dhaabi',
-      restore: 'Deebisi',
+      suspended: 'Uggurame',
+      suspend: 'Ugguri',
+      activate: 'Hojiitti deebisi',
       empty: "Hanga ammaatti Hogganaan Naannoo galmaa'e hin jiru.",
-      awaitingTitle: 'Naannolee Hogganaa Naannoo eeggatan',
-      awaitingSubtitle: 'Naannolee kanaaf herregni hin jiru — gabaasni biyyaalessaa isaan hin dabalatu',
-      awaitingNone: 'Naannoon hundi herrega Hogganaa Naannoo qaba.',
+      awaitingTitle: 'Naannolee Hogganaa Naannoo hojii irra jiru hin qabne',
+      awaitingSubtitle: "Hanga hogganaan galmaa'utti yookaan hojiitti deebi'utti buufatoota naannolee kanaa kan bulchu hin jiru.",
+      awaitingNone: 'Naannoon hundi Hogganaa Naannoo hojii irra jiru qaba.',
       registerTitle: 'Hogganaa Naannoo Galmeessi',
-      registerSubtitle: 'Herrega sadarkaa tokko gadii uuma',
+      registerSubtitle: "Naannoon tokko hogganaa tokkoo ol qabaachuu danda'a",
       fullName: 'Maqaa guutuu',
-      phoneLabel: 'Bilbila (E.164)',
-      email: 'Imeelii',
+      phoneLabel: 'Bilbila',
       chooseRegion: 'Naannoo filadhaa',
       preferredLanguage: 'Afaan filatamaa',
-      passwordHint: "Jechi darbii asitti hin kaa'amu — afeeramaan yeroo jalqabaaf seenu uumata.",
+      passwordHint: 'Jechi darbii yeroo kan isaaf kennitan ni uumama.',
       nameRequired: 'Maqaa guutuu galchaa.',
       phoneInvalid: 'Lakkoofsa bilbilaa Itoophiyaa galchaa, fakkeenyaaf +251914338756.',
-      phoneTaken: "Fayyadamaan bilbila kana qabu jira. Bilbilli fayyadamaa hundaaf adda ta'uu qaba.",
+      phoneTaken: 'Bilbila kana Hogganaan Naannoo biraa fayyadama.',
       emailInvalid: 'Teessoo imeelii sirrii galchaa, fakkeenyaaf name@mol.gov.et.',
-      emailTaken: "Fayyadamaan imeelii kana qabu jira. Imeeliin fayyadamaa hundaaf adda ta'uu qaba.",
+      emailTaken: 'Imeelii kana Hogganaan Naannoo biraa fayyadama.',
       regionRequired: 'Naannoo filadhaa.',
-      regionTaken: (region) => `${region} Hogganaa Naannoo hojii irra jiru qaba.`,
-      deactivateTitle: (name) => `${name} hojii irraa dhaabamuu?`,
+      suspendTitle: (name) => `${name} ugguramuu?`,
       roleAndRegion: (region) => `Hogganaa Naannoo · ${region}`,
-      deactivateText: (region) =>
-        `Hanga bakka bu'aan galmaa'utti ${region} Hogganaa Naannoo hojii irra jiru hin qabaatu. Hoggantoonni Buufataa naannichaa herrega isaanii qabatanii hojii itti fufu.`,
-      deactivateNote: "Herregni fi seenaan odiitii isaa ni eegama. Herregni booda deebi'uu danda'a.",
-      registered: (name, region) => `Hogganaan Naannoo galmaa'eera — ${name}, ${region}`,
-      deactivatedNotice: (name, region) => `Hogganaan Naannoo dhaabbateera — ${name}, ${region}`,
-      restoredNotice: (name, region) => `Hogganaan Naannoo deebi'eera — ${name}, ${region}`,
-    },
-    fares: {
-      title: 'Taarifa Idilee',
-      subtitle: "Taarifa kan murteessu Hogganaa Federaalaa qofa — gaheen biraa jijjiiruu hin danda'u",
-      banner: 'Jijjiiramni taarifaa yookaan dhaabbii hundi gatii duraanii eegee galmee UPDATE Audit_Logs keessatti barreessa.',
-      tableTitle: 'Gulaaltuu taarifa idilee',
-      tableSubtitle: 'Taarifa daandii ETBn — gahee biroo hundaaf dubbisuu qofa',
-      route: 'Daandii',
-      stops: 'Dhaabbii',
-      officialFare: 'Taarifa idilee',
-      lastChanged: 'Yeroo dhumaa jijjiirame',
-      changedBy: 'Kan jijjiire',
-      actions: 'Tarkaanfiiwwan',
-      edit: 'Gulaali',
-      empty: 'Hanga ammaatti daandiin idilee hin qophoofne.',
-      editTitle: 'Taarifa idilee fi dhaabbii gulaali',
-      stopCount: (stops) => `Dhaabbii ${stops}`,
-      currentFare: 'Taarifa ammaa',
-      newFare: 'Taarifa haaraa (ETB)',
-      currentStops: 'Dhaabbii ammaa',
-      newStops: "Baay'ina dhaabbii haaraa",
-      reason: 'Sababa jijjiiramaa (dirqama)',
-      warningIntro: "Jijjiiramni kun Audit_Logs keessatti akkanatti galmaa'a:",
-      warningEntry: (change) => `${change} — gulaaluunis haquunis hin danda'amu.`,
-      save: "Jijjiirama olkaa'i",
-      fareInvalid: 'Taarifa 0 ETB ol, desimaalii lama hin caalle galchaa, fakkeenyaaf 465.00.',
-      fareTooHigh: (max) => `Taarifa ${max} yookaan isaa gadi galchaa.`,
-      stopsInvalid: (max) => `Lakkoofsa guutuu dhaabbii 0 hanga ${max} galchaa.`,
-      nothingChanged: "Olkaa'uu dura taarifa yookaan baay'ina dhaabbii jijjiiraa.",
-      reasonRequired: 'Sababa jijjiirama kanaa galchaa.',
-      saved: {
-        CREATE: (name) => `Daandiin idilee dabalameera — ${name}`,
-        UPDATE: (name) => `Daandiin idilee jijjiirameera — ${name}`,
-        DEACTIVATE: (name) => `Daandiin idilee dhaabbateera — ${name}`,
-        RESTORE: (name) => `Daandiin idilee deebi'eera — ${name}`,
-      },
-      addRoute: 'Daandii dabali',
-      addRouteSubtitle: 'Daandii idilee taarifa isaa waliin uuma',
-      origin: 'Buufata irraa',
-      destination: 'Gara buufataa',
-      chooseStation: 'Buufata filadhaa',
-      fareLabel: 'Taarifa idilee (ETB)',
-      stopsLabel: "Baay'ina dhaabbii",
-      stationRequired: 'Buufata filadhaa.',
-      sameStation: "Buufata ka'umsaa irraa adda ta'e filadhaa.",
-      routeTaken: 'Daandiin buufatoota kana gidduu jira.',
-      stationInactive: "Buufatoonni lamaan hojii irra hanga jiranitti daandiin kun deebi'uu hin danda'u.",
-      deactivateText: "Imaltoonni qabachuu, konkolaachiftoonni immoo imala beeksisuu hin danda'an. Imalli galmaa'e hin jijjiiramu.",
-      deactivateNote: "Daandiin fi seenaan odiitii isaa ni eegama. Booda deebi'uu danda'a.",
-    },
-    filters: {
-      label: 'Calaltuuwwan',
-      route: 'Daandii',
-      allRoutes: 'Daandiiwwan hunda',
-      period: 'Yeroo',
-      region: 'Naannoo',
-      station: 'Buufata',
-      allRegions: 'Naannolee hunda',
-      allStations: 'Buufatoota hunda',
-      noMatch: 'Galmeen calaltuu filatameen walsimu hin jiru.',
-      periodTitle: 'Yeroo filadhaa',
-      periodSubtitle: 'Imalli guyyoota kana keessa taasifame ni dabalama',
-      from: 'Irraa',
-      to: 'Hanga',
-      apply: 'Yeroo kana fayyadami',
-      dateRequired: 'Guyyaa filadhaa.',
-      endBeforeStart: "Guyyaan dhumaa guyyaa jalqabaa dura ta'uu hin danda'u.",
+      suspendText: "Sirna keessaa ni ba'u, hanga herrega isaanii hojiitti deebistanittis seenuu hin danda'an. Hoggantoonni naannoo sanaa biroo hin tuqaman.",
+      reason: 'Sababa',
+      reasonRequired: 'Sababa galchaa.',
+      registered: (name, region) => `${name} Hogganaa Naannoo ${region} ta'ee galmaa'eera.`,
+      temporaryPassword: 'Jecha darbii yeroo',
+      temporaryPasswordHint: "Icciitiin kennaafii. Yeroo tokko qofa mul'ata.",
+      suspendedNotice: (name, region) => `${name} (${region}) uggurameera.`,
+      activatedNotice: (name, region) => `${name} (${region}) hojiitti deebi'eera.`,
     },
     reports: {
-      title: 'Gabaasota Ministeeraa',
-      subtitle: 'Gabaasota Ministeeraa torba · yeroo filatameen kan daangeffame · gara CSV yookaan PDFtti baasi',
-      scope: 'Daangaa',
-      national: 'Biyyaalessaa',
-      exportNote: 'Gabaasa hundaaf CSV · PDF',
-      reportNumber: (n) => `Gabaasa ${n}`,
-      view: 'Ilaali',
-      rowCount: (n) => `Tarree ${n}`,
-      sortHint: 'Tartiibsuuf mata duree filadhaa',
+      title: 'Gabaasota',
+      subtitle: "Lakkoofsa naannoo naannoodhaan. Imalli naannolee gidduu naannoo irraa ka'u jalatti lakkaa'ama.",
       exportCsv: 'CSV baasi',
       exportPdf: 'PDF baasi',
-      groupBy: 'Imaltoota gareen qoodi',
-      grouping: { day: 'Guyyaan', week: 'Torbaniin', month: "Ji'aan" },
-      exportFailed: "Gabaasa baasuun hin danda'amne. Irra deebi'aa yaalaa.",
-      emptyTitle: (period) => `${period}f galmeen hin jiru`,
-      emptyText: "Gabaasonni galmee imalaa kuufame irraa qophaa'u. Yeroo bal'aa yookaan daangaa biraa filadhaa.",
+      type: 'Gosa gabaasaa',
+      from: 'Irraa',
+      to: 'Hanga',
+      region: 'Naannoo',
+      allRegions: 'Naannolee hunda',
+      dateRequired: 'Guyyoota lamaanuu filadhaa.',
+      endBeforeStart: "Guyyaan dhumaa guyyaa jalqabaa dura ta'uu hin danda'u.",
+      futureDate: "Guyyoonni gara fuulduraa ta'uu hin danda'an.",
+      periodTooLong: 'Yeroo waggaa tokkoo yookaan isaa gadii filadhaa.',
+      empty: 'Galmeen calaltuu filatameen walsimu hin jiru.',
+      total: "Ida'ama",
+      updating: 'Haaromfamaa jira…',
       generated: (date, name) => `${date} ${name}n kan qophaa'e`,
+      chartTitle: (measure) => `${measure} guyyaa guyyaan`,
+      chartSubtitle: 'Guyyootaa fi naannoo filatameef',
+      asOf: (date) => `Haala hanga ${date}`,
+      onTimeRate: "Yeroon kan ka'an",
+      previous: (value, days) => `${days === 1 ? 'Guyyaa isa dura' : `Guyyoota ${days} isaan dura`}: ${value}`,
       types: {
-        departuresByStation: {
-          title: 'Imala buufataa fi yeroon',
-          summary: "Imala mirkanaa'e, didamee fi mallattaa'e buufata tokkoon tokkoof guyyaan, torbaniin yookaan ji'aan.",
-        },
-        departuresByRoute: {
-          title: 'Imala daandiin',
-          summary: 'Waliigala imalaa, imaltoota geejjibamanii fi giddugaleessa teessoo qabamee daandii hundaaf.',
-        },
-        unapprovedDepartures: {
-          title: 'Imala hin mirkanoofne',
-          summary: "Imala hayyama malee ka'uun mallattaa'e, konkolaataa, konkolaachisaa fi buufata waliin.",
-        },
-        demandAndSupply: {
-          title: "Fedhii fi dhiyeessii sa'aatiin",
-          summary: "Teessoo gaafatamee fi dhiyaate daandii fi sa'aatiin, hanqina agarsiisuun.",
-        },
-        approvalTime: {
-          title: 'Yeroo mirkaneessaa',
-          summary: 'Giddugaleessa yeroo yaabbii irraa hanga mirkaneessaatti buufata hundaaf.',
-        },
-        paymentsAndRefunds: {
-          title: 'Kaffaltii fi deebii maallaqaa',
-          summary: "Taarifa walitti qabamee fi maallaqa deebi'e daandii fi yeroon.",
-        },
-        recordCorrections: {
-          title: 'Sirreeffama galmee',
-          summary: "Sirreeffama mirkaneessaa booda godhame: eenyu, yoom, maaliif akka ta'e.",
-        },
+        departures: "Ka'umsa",
+        interRegional: 'Imala naannolee gidduu',
+        punctuality: "Yeroon ka'uu fi haqamuu",
+        demand: 'Fedhii imalaa',
+        safety: 'Nageenya konkolaataa fi hayyamaa',
+        coverage: 'Haguuggii naannoo',
+        managerActivity: 'Sochii Hoggantoota Naannoo',
       },
       columns: {
-        period: 'Yeroo',
-        station: 'Buufata',
         region: 'Naannoo',
-        approved: "Mirkanaa'e",
-        rejected: 'Didame',
-        flagged: "Mallattaa'e",
-        route: 'Daandii',
-        trips: 'Imala',
-        passengers: 'Imaltoota',
-        occupancy: 'Teessoo qabame (%)',
-        trip: 'Lakk. imalaa',
-        departed: "Yeroo ka'umsaa",
-        plate: 'Gabatee',
-        driver: 'NID konkolaachisaa',
-        hour: "Sa'aatii",
-        requested: 'Teessoo gaafatame',
-        offered: 'Teessoo dhiyaate',
-        difference: 'Garaagarummaa',
-        balance: 'Madaala',
-        approvals: "Baay'ina mirkanaa'e",
-        averageMinutes: 'Giddugaleessa yeroo (daqiiqaa)',
-        collected: 'Walitti qabame (ETB)',
-        refunded: "Deebi'e (ETB)",
-        net: 'Hafe (ETB)',
-        correctedAt: 'Yeroo sirreeffame',
-        correctedBy: 'Kan sirreesse',
-        reason: 'Sababa',
+        from: 'Naannoo irraa',
+        to: 'Gara naannoo',
+        departures: "Ka'umsa",
+        withinRegion: 'Naannoo keessa',
+        interRegional: 'Gara naannoo biraa',
+        onTime: "Yeroon kan ka'an",
+        onTimePct: "Yeroon kan ka'an (%)",
+        cancelled: 'Imala haqame',
+        requests: 'Gaaffii imalaa',
+        seatsRequested: 'Teessoo gaafatame',
+        vehicles: 'Konkolaattota',
+        passed: 'Qorannoo kan darban',
+        pending: 'Qorannoo kan eegan',
+        suspended: 'Konkolaattota ugguraman',
+        drivers: 'Konkolaachistoota hojii irra',
+        expiredLicences: 'Hayyama yeroon irra darbe',
+        activeManagers: 'Hoggantoota hojii irra',
+        stations: 'Buufatoota hojii irra',
+        stationsWithoutManager: 'Buufatoota hogganaa hin qabne',
+        manager: 'Hogganaa Naannoo',
+        status: 'Haala',
+        assigned: 'Hoggantoota Buufataa ramadaman',
+        removed: 'Hoggantoota Buufataa kaafaman',
+        lastAction: 'Tarkaanfii dhumaa',
       },
-      balance: { shortage: 'Hanqina', oversupply: 'Dhiyeessii caalaa', balanced: 'Wal madaalaa' },
-    },
-    flagged: {
-      title: 'Imala Mallatteeffaman',
-      subtitle: "Imala murtoo hayyamaa malee yookaan odeeffannoo hir'uun ka'an — sadarkaa federaalaatti galmeen imalaa dubbisuuf qofa",
-      kpiFlagged: 'Yeroo kana kan mallatteeffaman',
-      kpiCorrected: 'Kan sirreeffaman',
-      kpiAwaiting: 'Gamaaggama kan eeggatan',
-      unitNational: 'biyyaalessa',
-      unitByStation: 'hogganaa buufataan',
-      unitOpen: 'banaa',
-      tableTitle: 'Imala mallatteeffaman',
-      tableSubtitle: 'Sirreeffama kan galmeessu Hogganaa Buufataa ti; gatiin jalqabaa yeroo hunda ni eegama',
-      exportList: 'Tarree baasi',
-      trip: 'Imala',
-      plate: 'Gabatee',
-      driverNid: 'NID konkolaachisaa',
-      departed: "Yeroo ka'umsaa",
-      passengers: 'Imaltoota',
-      flagType: 'Mallattoo',
-      allFlagTypes: 'Mallattoolee hunda',
-      finding: 'Argannoo',
-      status: 'Haala',
-      allStatuses: 'Haala hunda',
-      actions: 'Tarkaanfiiwwan',
-      inspect: "Sakatta'i",
-      inspectSubtitle: "Imala mallatteeffame · bal'inni isaa dubbisuuf qofa",
-      correctionTitle: 'Sirreeffama Hogganaa Buufataa',
-      reviewsTitle: 'Yaadannoo gamaaggamaa',
-      addReview: 'Yaadannoo gamaaggamaa dabali',
-      note: 'Yaadannoo (dirqama)',
-      noteRequired: 'Yaadannoo gamaaggamaa galchaa.',
-      noteWarning: "Yaadannoon kun Audit_Logs keessatti galmaa'a; gulaaluunis haquunis hin danda'amu.",
-      saveReview: "Yaadannoo olkaa'i",
-      emptyTitle: 'Yeroo kana keessa imalli mallatteeffame hin jiru',
-      flagTypes: { unapproved: 'Imala hin mirkanoofne', missingData: "Odeeffannoo hir'ate" },
-      statuses: { Flagged: 'Mallatteeffame', Corrected: 'Sirreeffame', FalseAlarm: 'Akeekkachiisa sobaa' },
-      outcomes: { followUp: 'Hordoffii', falseAlarm: 'Akeekkachiisa sobaa' },
-      outcomeHints: {
-        followUp: "Mallattoon hanga buufatni furutti banaa ta'ee tura.",
-        falseAlarm: "Mallattoon ni ka'a; imallii fi yaadannoon kun galmee keessa turu.",
-      },
-      viewHistory: 'Seenaa odiitii imala kanaa ilaali',
-      emptyText: (period) => `${period} keessatti imalli hayyama yookaan odeeffannoo barbaachisu hir'ate hin jiru.`,
-      reviewed: (tripId) => `Yaadannoon gamaaggamaa olkaa'ameera — ${tripId}`,
-    },
-    stations: {
-      title: 'Buufatoota Idilee',
-      subtitle: 'Buufatoota daandiin, gabaasni fi Hoggantoonni Buufataa biyya guutuutti fayyadaman',
-      add: 'Buufata dabali',
-      addSubtitle: 'Naannoo keessatti buufata idilee uuma',
-      name: 'Buufata',
-      city: 'Magaalaa',
-      activeRoutes: 'Daandii hojii irra',
-      tableTitle: 'Tarree buufatoota biyyaalessaa',
-      tableSubtitle: 'Jijjiiramni hundi Audit_Logs keessatti barreeffama',
-      empty: 'Hanga ammaatti buufanni hin qophoofne.',
-      nameRequired: 'Maqaa buufataa galchaa.',
-      cityRequired: 'Magaalaa galchaa.',
-      nameTaken: 'Magaalaan kun buufata maqaa kanaa qaba.',
-      deactivateText: "Daandiin haaraan buufata kana fayyadamuu hin danda'u. Imalli galmaa'e hin jijjiiramu.",
-      deactivateNote: "Buufanni fi seenaan odiitii isaa ni eegama. Booda deebi'uu danda'a.",
-      counts: (total, active, deactivated) => `Buufata ${total} · ${active} hojii irra · ${deactivated} dhaabbate`,
-      inUse: (name, routes) => `${name} daandii hojii irra jiru ${routes}n fayyadama. Dura fuula Taarifa Idilee irratti daandii dhaabaa.`,
-      saved: {
-        CREATE: (name) => `Buufanni dabalameera — ${name}`,
-        DEACTIVATE: (name) => `Buufanni dhaabbateera — ${name}`,
-        RESTORE: (name) => `Buufanni deebi'eera — ${name}`,
-      },
-    },
-    audit: {
-      title: 'Galmee Odiitii Hin Jijjiiramne',
-      subtitle: "Dabaluu qofa — gaheen kamiyyuu, Developer dabalatee, galmee gulaaluu yookaan haquu hin danda'u",
-      banner: 'Audit_Logs irratti UPDATE fi DELETE gahee torban hundaaf dhorkameera.',
-      tableTitle: 'Tarree odiitii',
-      tableSubtitle: 'Qaama, raawwataa, karaa, galmee yookaan guyyaan cali',
-      timestamp: 'Yeroo (UTC)',
-      actor: 'Raawwataa',
-      action: 'Tarkaanfii',
-      entity: 'Qaama',
-      change: 'Duraan → Haaraa',
-      channel: 'Karaa',
-      recordId: 'Lakk. galmee',
-      recordPlaceholder: 'Lakk. imalaa yookaan galmee',
-      oldValue: 'Gatii duraanii',
-      newValue: 'Gatii haaraa',
-      reason: 'Sababa',
-      allActors: 'Raawwattoota hunda',
-      allEntities: 'Qaamolee hunda',
-      allChannels: 'Karaalee hunda',
-      appendOnly: 'Dabaluu qofa · UPDATE / DELETE dhorkaa',
-      exportLog: 'Galmee baasi',
-      showMore: 'Dabalata agarsiisi',
-      emptyTitle: 'Galmeen odiitii calaltuu kanaan walsimu hin jiru',
-      showing: (shown, total) => `Galmee ${total} keessaa ${shown} agarsiifameera`,
-      emptyText: (period) => `${period} keessatti calaltuu kanaaf wanti galmaa'e hin jiru.`,
-    },
-    status: {
-      Announced: 'Beeksifame',
-      Boarding: 'Yaabbachaa jira',
-      Approved: "Mirkanaa'e",
-      Departed: "Ka'eera",
-      Arrived: "Ga'eera",
-      Delayed: 'Barfateera',
-      Rejected: 'Didame',
-      Cancelled: 'Haqame',
-      Flagged: 'Mallatteeffame',
-      Locked: 'Cufame',
     },
   },
 };

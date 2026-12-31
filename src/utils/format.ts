@@ -1,31 +1,14 @@
 import { LOCALES } from '../i18n/language';
-import type { Language, OfficialRoute } from '../types';
+import type { Language } from '../types';
 import type { IsoDate } from './dates';
 
 export function formatCount(value: number): string {
   return value.toLocaleString('en-US');
 }
 
-export function formatEtb(value: number): string {
-  return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-type RouteValues = Pick<OfficialRoute, 'officialFareEtb' | 'stops'>;
-
-/** What changed on a route, e.g. "420.00 → 465.00 ETB · 3 stops → 4 stops". Empty when nothing did. */
-export function describeRouteChange(before: RouteValues, after: RouteValues, stopCount: (stops: number) => string): string {
-  const parts: string[] = [];
-  if (before.officialFareEtb !== after.officialFareEtb) {
-    parts.push(`${formatEtb(before.officialFareEtb)} → ${formatEtb(after.officialFareEtb)} ETB`);
-  }
-  if (before.stops !== after.stops) parts.push(`${stopCount(before.stops)} → ${stopCount(after.stops)}`);
-  return parts.join(' · ');
-}
-
-/** Shortens large ETB totals for KPI cards, e.g. 2,460,000 becomes 2.46M. */
-export function formatCompactEtb(value: number): string {
-  if (value < 1_000_000) return formatCount(value);
-  return `${(value / 1_000_000).toFixed(2)}M`;
+/** "—" when there was nothing to measure. */
+export function formatPercent(value: number | null): string {
+  return value === null ? '—' : `${value}%`;
 }
 
 // Browsers ship no Afaan Oromo date data and would fall back to English.
@@ -60,4 +43,10 @@ export function formatPeriod(from: IsoDate, to: IsoDate, lang: Language, month: 
   if (from === to) return format(to);
   if (from.slice(0, 7) === to.slice(0, 7)) return `${Number(from.slice(8))}–${format(to)}`;
   return `${format(from)} – ${format(to)}`;
+}
+
+/** A moment as a short date in Ethiopian time, such as "7 Dec 2026". */
+export function formatShortDate(isoTime: string, lang: Language): string {
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Addis_Ababa' }).format(new Date(isoTime));
+  return formatPeriod(day, day, lang);
 }

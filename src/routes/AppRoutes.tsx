@@ -1,24 +1,36 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { clearSession, loadSession } from '../api/auth.api';
+import { onSessionEnded } from '../api/client';
+import { clearSession, loadSession } from '../api/session';
 import { loadLanguage, saveLanguage } from '../i18n/language';
 import { ProtectedRoute } from '../components/ProtectedRoute';
 import { DashboardLayout } from '../layouts/DashboardLayout';
-import { AuditLogsPage } from '../pages/AuditLogsPage';
 import { DashboardPage } from '../pages/DashboardPage';
-import { FlaggedTripsPage } from '../pages/FlaggedTripsPage';
 import { LoginPage } from '../pages/LoginPage';
-import { MinistryReportsPage } from '../pages/MinistryReportsPage';
-import { OfficialFaresPage } from '../pages/OfficialFaresPage';
+import { ReportsPage } from '../pages/ReportsPage';
 import { RegionalManagersPage } from '../pages/RegionalManagersPage';
-import { StationsPage } from '../pages/StationsPage';
 import type { FederalUser, Language } from '../types';
 
 export function AppRoutes() {
-  const [user, setUser] = useState<FederalUser | null>(loadSession);
+  const [user, setUser] = useState<FederalUser | null>(() => loadSession()?.user ?? null);
+  const [sessionEnded, setSessionEnded] = useState(false);
   const [lang, setLang] = useState<Language>(loadLanguage);
 
   useEffect(() => saveLanguage(lang), [lang]);
+
+  useEffect(
+    () =>
+      onSessionEnded(() => {
+        setSessionEnded(true);
+        setUser(null);
+      }),
+    [],
+  );
+
+  const handleLogin = (signedIn: FederalUser) => {
+    setSessionEnded(false);
+    setUser(signedIn);
+  };
 
   const handleLogout = () => {
     clearSession();
@@ -31,7 +43,11 @@ export function AppRoutes() {
         <Route
           path="/login"
           element={
-            user ? <Navigate to="/" replace /> : <LoginPage lang={lang} onLangChange={setLang} onLogin={setUser} />
+            user ? (
+              <Navigate to="/" replace />
+            ) : (
+              <LoginPage lang={lang} onLangChange={setLang} onLogin={handleLogin} sessionEnded={sessionEnded} />
+            )
           }
         />
         <Route
@@ -48,15 +64,8 @@ export function AppRoutes() {
           }
         >
           <Route index element={<DashboardPage lang={lang} />} />
-          <Route
-            path="regional-managers"
-            element={<RegionalManagersPage lang={lang} actorName={user?.name ?? ''} />}
-          />
-          <Route path="stations" element={<StationsPage lang={lang} actorName={user?.name ?? ''} />} />
-          <Route path="fares" element={<OfficialFaresPage lang={lang} actorName={user?.name ?? ''} />} />
-          <Route path="reports" element={<MinistryReportsPage lang={lang} actorName={user?.name ?? ''} />} />
-          <Route path="flagged" element={<FlaggedTripsPage lang={lang} actorName={user?.name ?? ''} />} />
-          <Route path="audit" element={<AuditLogsPage lang={lang} />} />
+          <Route path="regional-managers" element={<RegionalManagersPage lang={lang} />} />
+          <Route path="reports" element={<ReportsPage lang={lang} actorName={user?.name ?? ''} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

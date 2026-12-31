@@ -1,71 +1,32 @@
 import type { FederalUser } from '../types';
-import { DEMO_FEDERAL_MANAGER, mockDelay } from './client';
+import { ApiError, request } from './client';
+import { saveSession } from './session';
 
 export type LoginFailure =
-  | { code: 'INVALID_CREDENTIALS'; attemptsLeft: number }
+  | { code: 'INVALID_CREDENTIALS' | 'ACCOUNT_DISABLED' | 'TOO_MANY_REQUESTS' }
   | { code: 'ACCOUNT_LOCKED'; minutesLeft: number };
 
 export type LoginResult = { ok: true; user: FederalUser } | { ok: false; failure: LoginFailure };
 
-// SRS NFR-SEC-03: five consecutive failures lock the account for 15 minutes.
-const MAX_ATTEMPTS = 5;
-const LOCKOUT_MS = 15 * 60_000;
-const SESSION_KEY = 'safar_federal_user';
-
-let failedAttempts = 0;
-let lockedUntil = 0;
-
 export async function loginFederalManager(email: string, password: string): Promise<LoginResult> {
-  await mockDelay();
-
-  if (lockedUntil > Date.now()) {
-    return { ok: false, failure: lockedFailure() };
-  }
-
-  const { password: demoPassword, ...user } = DEMO_FEDERAL_MANAGER;
-  if (email.trim().toLowerCase() === user.email && password === demoPassword) {
-    failedAttempts = 0;
-    saveSession(user);
+  try {
+    const { token, user } = await request<{ token: string; user: FederalUser }>('/api/auth/federal/login', {
+      method: 'POST',
+      body: { email: email.trim(), password },
+    });
+    saveSession({ token, user: { id: user.id, name: user.name, email: user.email } });
     return { ok: true, user };
-  }
-
-  failedAttempts += 1;
-  if (failedAttempts >= MAX_ATTEMPTS) {
-    failedAttempts = 0;
-    lockedUntil = Date.now() + LOCKOUT_MS;
-    return { ok: false, failure: lockedFailure() };
-  }
-  return {
-    ok: false,
-    failure: { code: 'INVALID_CREDENTIALS', attemptsLeft: MAX_ATTEMPTS - failedAttempts },
-  };
-}
-
-function lockedFailure(): LoginFailure {
-  return { code: 'ACCOUNT_LOCKED', minutesLeft: Math.ceil((lockedUntil - Date.now()) / 60_000) };
-}
-
-function saveSession(user: FederalUser): void {
-  try {
-    window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
-  } catch {
-    // Storage can be blocked; the user stays signed in until the page reloads.
+  } catch (error) {
+    const failure = error instanceof ApiError ? toFailure(error) : null;
+    if (!failure) throw error;
+    return { ok: false, failure };
   }
 }
 
-export function loadSession(): FederalUser | null {
-  try {
-    const raw = window.sessionStorage.getItem(SESSION_KEY);
-    return raw ? (JSON.parse(raw) as FederalUser) : null;
-  } catch {
-    return null;
+function toFailure({ status, code, details }: ApiError): LoginFailure | null {
+  if (status === 429) return { code: 'TOO_MANY_REQUESTS' };
+  if (code === 'ACCOUNT_LOCKED') {
+    return { code, minutesLeft: Math.max(1, Math.ceil(Number(details.remainingSeconds ?? 0) / 60)) };
   }
-}
-
-export function clearSession(): void {
-  try {
-    window.sessionStorage.removeItem(SESSION_KEY);
-  } catch {
-    // Nothing was stored.
-  }
+  return code === 'INVALID_CREDENTIALS' || code === 'ACCOUNT_DISABLED' ? { code } : null;
 }

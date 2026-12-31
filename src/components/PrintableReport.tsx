@@ -30,6 +30,13 @@ export function PrintableReport({ title, details, table }: PrintableReportProps)
             </tr>
           ))}
         </tbody>
+        {table.totals && (
+          <tfoot>
+            <tr>
+              {table.totals.display.map((cell, i) => <td key={i} className={table.numeric[i] ? 'numeric' : undefined}>{cell}</td>)}
+            </tr>
+          </tfoot>
+        )}
       </table>
     </article>,
     document.body,
