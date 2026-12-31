@@ -2,7 +2,7 @@ import type { FederalReport, Figures, Language } from '../types';
 import { TRANSLATIONS } from '../i18n/translations';
 import { formatCount, formatShortDate } from './format';
 
-export const REPORT_TYPES = ['departures', 'seatUse', 'revenue', 'refunds', 'interRegional', 'managerActivity'] as const;
+export const REPORT_TYPES = ['departures', 'refunds', 'interRegional', 'managerActivity'] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
 
 export type ReportColumn =
@@ -12,10 +12,6 @@ export type ReportColumn =
   | 'departures'
   | 'withinRegion'
   | 'interRegional'
-  | 'seatsOffered'
-  | 'seatsSold'
-  | 'occupancy'
-  | 'revenueEtb'
   | 'refunds'
   | 'refundedEtb'
   | 'activeManagers'
@@ -27,18 +23,14 @@ export type ReportColumn =
 
 const COLUMNS: Record<ReportType, ReportColumn[]> = {
   departures: ['region', 'departures', 'withinRegion', 'interRegional'],
-  seatUse: ['region', 'departures', 'seatsOffered', 'seatsSold', 'occupancy'],
-  revenue: ['region', 'departures', 'seatsSold', 'revenueEtb'],
   refunds: ['region', 'refunds', 'refundedEtb'],
-  interRegional: ['from', 'to', 'departures', 'seatsSold', 'occupancy', 'revenueEtb'],
+  interRegional: ['from', 'to', 'departures'],
   managerActivity: ['manager', 'region', 'status', 'assigned', 'removed', 'lastAction'],
 };
 
 /** Which daily figure the chart shows. Manager activity has no daily figure. */
 export const CHART_MEASURE: Record<ReportType, keyof Figures | null> = {
   departures: 'departures',
-  seatUse: 'seatsSold',
-  revenue: 'revenueEtb',
   refunds: 'refundedEtb',
   interRegional: 'interRegional',
   managerActivity: null,
@@ -60,24 +52,16 @@ export interface ReportTable {
   numeric: boolean[];
 }
 
-export function percentFilled({ seatsSold, seatsOffered }: Figures): number {
-  return seatsOffered > 0 ? Math.round((100 * seatsSold) / seatsOffered) : 0;
-}
-
 const toRow = (f: Figures): Row => ({
   departures: f.departures,
   withinRegion: f.departures - f.interRegional,
   interRegional: f.interRegional,
-  seatsOffered: f.seatsOffered,
-  seatsSold: f.seatsSold,
-  occupancy: percentFilled(f),
-  revenueEtb: f.revenueEtb,
   refunds: f.refunds,
   refundedEtb: f.refundedEtb,
 });
 
 function addUp(rows: Figures[]): Figures {
-  const total: Figures = { departures: 0, interRegional: 0, seatsOffered: 0, seatsSold: 0, revenueEtb: 0, refunds: 0, refundedEtb: 0 };
+  const total: Figures = { departures: 0, interRegional: 0, refunds: 0, refundedEtb: 0 };
   for (const row of rows) for (const key of Object.keys(total) as (keyof Figures)[]) total[key] += row[key];
   return total;
 }

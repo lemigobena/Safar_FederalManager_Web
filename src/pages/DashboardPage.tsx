@@ -6,8 +6,7 @@ import { LoadStatus } from '../components/LoadStatus';
 import { useLoad } from '../hooks/useLoad';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { FederalOverview, Language } from '../types';
-import { formatCompactEtb, formatCount, formatLongDate } from '../utils/format';
-import { percentFilled } from '../utils/reportTable';
+import { formatCount, formatLongDate } from '../utils/format';
 
 export function DashboardPage({ lang }: { lang: Language }) {
   const t = TRANSLATIONS[lang].overview;
@@ -40,8 +39,6 @@ function OverviewContent({ overview, lang }: { overview: FederalOverview; lang: 
       <KpiGrid
         items={[
           { label: t.departures, value: formatCount(today.departures), hint: t.departuresHint(today.interRegional) },
-          { label: t.seatsSold, value: formatCount(today.seatsSold), hint: t.seatsSoldHint(percentFilled(today)) },
-          { label: t.revenue, value: `ETB ${formatCompactEtb(today.revenueEtb)}`, hint: t.revenueHint },
           { label: t.activeManagers, value: formatCount(overview.activeManagers), hint: t.activeManagersHint(overview.suspendedManagers) },
         ]}
       />
@@ -62,9 +59,6 @@ function OverviewContent({ overview, lang }: { overview: FederalOverview; lang: 
                   <th scope="col" className="numeric">{c.activeManagers}</th>
                   <th scope="col" className="numeric">{c.departures}</th>
                   <th scope="col" className="numeric">{c.interRegional}</th>
-                  <th scope="col" className="numeric">{c.seatsSold}</th>
-                  <th scope="col" className="numeric">{c.occupancy}</th>
-                  <th scope="col" className="numeric">{c.revenueEtb}</th>
                 </tr>
               </thead>
               <tbody>
@@ -74,9 +68,6 @@ function OverviewContent({ overview, lang }: { overview: FederalOverview; lang: 
                     <td className="numeric">{r.activeManagers}</td>
                     <td className="numeric">{formatCount(r.departures)}</td>
                     <td className="numeric">{formatCount(r.interRegional)}</td>
-                    <td className="numeric">{formatCount(r.seatsSold)}</td>
-                    <td className="numeric">{percentFilled(r)}</td>
-                    <td className="numeric">{formatCount(r.revenueEtb)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -103,8 +94,6 @@ function OverviewContent({ overview, lang }: { overview: FederalOverview; lang: 
                   <th scope="col">{c.from}</th>
                   <th scope="col">{c.to}</th>
                   <th scope="col" className="numeric">{c.departures}</th>
-                  <th scope="col" className="numeric">{c.seatsSold}</th>
-                  <th scope="col" className="numeric">{c.revenueEtb}</th>
                 </tr>
               </thead>
               <tbody>
@@ -113,8 +102,6 @@ function OverviewContent({ overview, lang }: { overview: FederalOverview; lang: 
                     <td>{row.from}</td>
                     <td>{row.to}</td>
                     <td className="numeric">{formatCount(row.departures)}</td>
-                    <td className="numeric">{formatCount(row.seatsSold)}</td>
-                    <td className="numeric">{formatCount(row.revenueEtb)}</td>
                   </tr>
                 ))}
               </tbody>

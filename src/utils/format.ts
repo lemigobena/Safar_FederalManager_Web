@@ -6,12 +6,6 @@ export function formatCount(value: number): string {
   return value.toLocaleString('en-US');
 }
 
-/** Shortens large ETB totals for KPI cards, e.g. 2,460,000 becomes 2.46M. */
-export function formatCompactEtb(value: number): string {
-  if (value < 1_000_000) return formatCount(value);
-  return `${(value / 1_000_000).toFixed(2)}M`;
-}
-
 // Browsers ship no Afaan Oromo date data and would fall back to English.
 const OROMO_MONTHS = [
   'Amajjii', 'Guraandhala', 'Bitootessa', 'Ebla', 'Caamsaa', 'Waxabajjii',

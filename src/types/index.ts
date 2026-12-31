@@ -18,14 +18,11 @@ export interface RegionalManagerAccount {
 
 export type RegionalManagerInput = Omit<RegionalManagerAccount, 'id' | 'region' | 'isActive'>;
 
-/** What was sold and collected for a group of departures. */
+/** Counts for a group of departures. Seat sales and revenue are not part of the Federal Manager's view. */
 export interface Figures {
   departures: number;
   /** Departures to a station in another region. */
   interRegional: number;
-  seatsOffered: number;
-  seatsSold: number;
-  revenueEtb: number;
   refunds: number;
   refundedEtb: number;
 }

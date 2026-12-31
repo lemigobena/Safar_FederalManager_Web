@@ -54,10 +54,6 @@ export interface Translations {
     today: string;
     departures: string;
     departuresHint: (interRegional: number) => string;
-    seatsSold: string;
-    seatsSoldHint: (percent: number) => string;
-    revenue: string;
-    revenueHint: string;
     activeManagers: string;
     activeManagersHint: (suspended: number) => string;
     regionsTitle: string;
@@ -186,10 +182,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       today: 'Today',
       departures: 'Departures today',
       departuresHint: (n) => `${n} to another region`,
-      seatsSold: 'Seats sold',
-      seatsSoldHint: (p) => `${p}% of seats offered`,
-      revenue: 'Revenue today',
-      revenueHint: 'Fares paid for today’s departures',
       activeManagers: 'Active Regional Managers',
       activeManagersHint: (n) => (n === 0 ? 'None suspended' : `${n} suspended`),
       regionsTitle: 'Regions today',
@@ -267,8 +259,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       chartSubtitle: 'For the selected dates and region',
       types: {
         departures: 'Departures',
-        seatUse: 'Seat use',
-        revenue: 'Revenue',
         refunds: 'Refunds',
         interRegional: 'Inter-regional trips',
         managerActivity: 'Regional Manager activity',
@@ -280,10 +270,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         departures: 'Departures',
         withinRegion: 'Within region',
         interRegional: 'To another region',
-        seatsOffered: 'Seats offered',
-        seatsSold: 'Seats sold',
-        occupancy: 'Seats filled (%)',
-        revenueEtb: 'Revenue (ETB)',
         refunds: 'Refunds',
         refundedEtb: 'Refunded (ETB)',
         activeManagers: 'Active managers',
@@ -342,10 +328,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       today: 'ዛሬ',
       departures: 'የዛሬ መነሻዎች',
       departuresHint: (n) => `${n} ወደ ሌላ ክልል`,
-      seatsSold: 'የተሸጡ መቀመጫዎች',
-      seatsSoldHint: (p) => `ከቀረቡት መቀመጫዎች ${p}%`,
-      revenue: 'የዛሬ ገቢ',
-      revenueHint: 'ለዛሬ ጉዞዎች የተከፈለ ታሪፍ',
       activeManagers: 'ንቁ የክልል ሥራ አስኪያጆች',
       activeManagersHint: (n) => (n === 0 ? 'የታገደ የለም' : `${n} የታገዱ`),
       regionsTitle: 'ክልሎች ዛሬ',
@@ -422,8 +404,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       chartSubtitle: 'ለተመረጡት ቀናትና ክልል',
       types: {
         departures: 'መነሻዎች',
-        seatUse: 'የመቀመጫ አጠቃቀም',
-        revenue: 'ገቢ',
         refunds: 'ተመላሽ ገንዘብ',
         interRegional: 'የክልል አቋራጭ ጉዞዎች',
         managerActivity: 'የክልል ሥራ አስኪያጆች እንቅስቃሴ',
@@ -435,10 +415,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         departures: 'መነሻዎች',
         withinRegion: 'በክልሉ ውስጥ',
         interRegional: 'ወደ ሌላ ክልል',
-        seatsOffered: 'የቀረቡ መቀመጫዎች',
-        seatsSold: 'የተሸጡ መቀመጫዎች',
-        occupancy: 'የተያዙ መቀመጫዎች (%)',
-        revenueEtb: 'ገቢ (ብር)',
         refunds: 'ተመላሾች',
         refundedEtb: 'የተመለሰ (ብር)',
         activeManagers: 'ንቁ ሥራ አስኪያጆች',
@@ -498,10 +474,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       today: "Har'a",
       departures: "Ka'umsa har'aa",
       departuresHint: (n) => `${n} gara naannoo biraatti`,
-      seatsSold: 'Teessoo gurgurame',
-      seatsSoldHint: (p) => `Teessoo dhiyaate keessaa ${p}%`,
-      revenue: "Galii har'aa",
-      revenueHint: "Taarifa imala har'aaf kaffalame",
       activeManagers: 'Hoggantoota Naannoo hojii irra jiran',
       activeManagersHint: (n) => (n === 0 ? 'Kan uggurame hin jiru' : `${n} uggurame`),
       regionsTitle: "Naannolee har'a",
@@ -578,8 +550,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       chartSubtitle: 'Guyyootaa fi naannoo filatameef',
       types: {
         departures: "Ka'umsa",
-        seatUse: 'Itti fayyadama teessoo',
-        revenue: 'Galii',
         refunds: "Maallaqa deebi'e",
         interRegional: 'Imala naannolee gidduu',
         managerActivity: 'Sochii Hoggantoota Naannoo',
@@ -591,10 +561,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         departures: "Ka'umsa",
         withinRegion: 'Naannoo keessa',
         interRegional: 'Gara naannoo biraa',
-        seatsOffered: 'Teessoo dhiyaate',
-        seatsSold: 'Teessoo gurgurame',
-        occupancy: 'Teessoo guutame (%)',
-        revenueEtb: 'Galii (ETB)',
         refunds: "Deebi'ii",
         refundedEtb: "Kan deebi'e (ETB)",
         activeManagers: 'Hoggantoota hojii irra',

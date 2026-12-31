@@ -11,8 +11,8 @@ import { TRANSLATIONS } from '../i18n/translations';
 import type { FederalReport, Language, Region } from '../types';
 import { downloadCsv } from '../utils/csv';
 import { addDays, lastFourteenDays, todayInAddisAbaba } from '../utils/dates';
-import { formatCompactEtb, formatCount, formatLongDate, formatPeriod } from '../utils/format';
-import { buildReportTable, CHART_MEASURE, percentFilled, REPORT_TYPES, type ReportType } from '../utils/reportTable';
+import { formatCount, formatLongDate, formatPeriod } from '../utils/format';
+import { buildReportTable, CHART_MEASURE, REPORT_TYPES, type ReportType } from '../utils/reportTable';
 
 interface ReportsPageProps {
   lang: Language;
@@ -150,8 +150,6 @@ function ReportContent({ type, report, regionName, upToDate, datesValid, lang, a
       <KpiGrid
         items={[
           { label: t.columns.departures, value: formatCount(report.totals.departures) },
-          { label: t.types.revenue, value: `ETB ${formatCompactEtb(report.totals.revenueEtb)}` },
-          { label: t.columns.occupancy, value: `${percentFilled(report.totals)}%` },
           { label: t.types.interRegional, value: formatCount(report.totals.interRegional) },
         ]}
       />
