@@ -6,6 +6,11 @@ export function formatCount(value: number): string {
   return value.toLocaleString('en-US');
 }
 
+/** "—" when there was nothing to measure. */
+export function formatPercent(value: number | null): string {
+  return value === null ? '—' : `${value}%`;
+}
+
 // Browsers ship no Afaan Oromo date data and would fall back to English.
 const OROMO_MONTHS = [
   'Amajjii', 'Guraandhala', 'Bitootessa', 'Ebla', 'Caamsaa', 'Waxabajjii',

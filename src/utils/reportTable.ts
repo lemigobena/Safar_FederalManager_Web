@@ -2,8 +2,13 @@ import type { FederalReport, Figures, Language } from '../types';
 import { TRANSLATIONS } from '../i18n/translations';
 import { formatCount, formatShortDate } from './format';
 
-export const REPORT_TYPES = ['departures', 'refunds', 'interRegional', 'managerActivity'] as const;
+export const REPORT_TYPES = [
+  'departures', 'interRegional', 'punctuality', 'demand', 'safety', 'coverage', 'managerActivity',
+] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
+
+/** These describe the situation today, so the report dates do not apply. */
+export const isSnapshot = (type: ReportType) => type === 'safety' || type === 'coverage';
 
 export type ReportColumn =
   | 'region'
@@ -12,9 +17,20 @@ export type ReportColumn =
   | 'departures'
   | 'withinRegion'
   | 'interRegional'
-  | 'refunds'
-  | 'refundedEtb'
+  | 'onTime'
+  | 'onTimePct'
+  | 'cancelled'
+  | 'requests'
+  | 'seatsRequested'
+  | 'vehicles'
+  | 'passed'
+  | 'pending'
+  | 'suspended'
+  | 'drivers'
+  | 'expiredLicences'
   | 'activeManagers'
+  | 'stations'
+  | 'stationsWithoutManager'
   | 'manager'
   | 'status'
   | 'assigned'
@@ -23,17 +39,19 @@ export type ReportColumn =
 
 const COLUMNS: Record<ReportType, ReportColumn[]> = {
   departures: ['region', 'departures', 'withinRegion', 'interRegional'],
-  refunds: ['region', 'refunds', 'refundedEtb'],
-  interRegional: ['from', 'to', 'departures'],
+  interRegional: ['from', 'to', 'departures', 'onTimePct', 'cancelled'],
+  punctuality: ['region', 'departures', 'onTime', 'onTimePct', 'cancelled'],
+  demand: ['from', 'to', 'requests', 'seatsRequested', 'departures'],
+  safety: ['region', 'vehicles', 'passed', 'pending', 'suspended', 'drivers', 'expiredLicences'],
+  coverage: ['region', 'activeManagers', 'stations', 'stationsWithoutManager'],
   managerActivity: ['manager', 'region', 'status', 'assigned', 'removed', 'lastAction'],
 };
 
-/** Which daily figure the chart shows. Manager activity has no daily figure. */
-export const CHART_MEASURE: Record<ReportType, keyof Figures | null> = {
+/** Which daily figure the chart shows, for the reports that have one. */
+export const CHART_MEASURE: Partial<Record<ReportType, 'departures' | 'interRegional' | 'cancelled'>> = {
   departures: 'departures',
-  refunds: 'refundedEtb',
   interRegional: 'interRegional',
-  managerActivity: null,
+  punctuality: 'cancelled',
 };
 
 const TEXT_COLUMNS: ReportColumn[] = ['region', 'from', 'to', 'manager', 'status', 'lastAction'];
@@ -50,36 +68,58 @@ export interface ReportTable {
   /** The total row, or null when adding up makes no sense. */
   totals: { values: Cell[]; display: string[] } | null;
   numeric: boolean[];
+  /** Nothing happened in the period, so there is nothing to show or export. */
+  isEmpty: boolean;
 }
 
-const toRow = (f: Figures): Row => ({
+/** Share of departures that left on time, or null when nothing departed. */
+export function onTimePercent({ departures, onTime }: Pick<Figures, 'departures' | 'onTime'>): number | null {
+  return departures > 0 ? Math.round((100 * onTime) / departures) : null;
+}
+
+const tripRow = (f: Figures): Row => ({
   departures: f.departures,
   withinRegion: f.departures - f.interRegional,
   interRegional: f.interRegional,
-  refunds: f.refunds,
-  refundedEtb: f.refundedEtb,
+  onTime: f.onTime,
+  onTimePct: onTimePercent(f) ?? '—',
+  cancelled: f.cancelled,
 });
-
-function addUp(rows: Figures[]): Figures {
-  const total: Figures = { departures: 0, interRegional: 0, refunds: 0, refundedEtb: 0 };
-  for (const row of rows) for (const key of Object.keys(total) as (keyof Figures)[]) total[key] += row[key];
-  return total;
-}
 
 function buildRows(type: ReportType, report: FederalReport, lang: Language): Row[] {
   const { managers: t } = TRANSLATIONS[lang];
-  if (type === 'managerActivity') {
-    return report.managers.map((m) => ({
-      manager: m.name,
-      region: m.region,
-      status: m.isActive ? t.active : t.suspended,
-      assigned: m.assigned,
-      removed: m.removed,
-      lastAction: m.lastActionAt ? formatShortDate(m.lastActionAt, lang) : '—',
-    }));
+  switch (type) {
+    case 'departures':
+    case 'punctuality':
+      return report.regions.map((r) => ({ region: r.region, ...tripRow(r) }));
+    case 'interRegional':
+      return report.corridors.map((c) => ({ from: c.from, to: c.to, ...tripRow(c) }));
+    case 'demand':
+      return report.demand.map((row) => ({ ...row }));
+    case 'safety':
+      return report.safety.map((row) => ({ ...row }));
+    case 'coverage':
+      return report.coverage.map((row) => ({ ...row }));
+    case 'managerActivity':
+      return report.managers.map((m) => ({
+        manager: m.name,
+        region: m.region,
+        status: m.isActive ? t.active : t.suspended,
+        assigned: m.assigned,
+        removed: m.removed,
+        lastAction: m.lastActionAt ? formatShortDate(m.lastActionAt, lang) : '—',
+      }));
   }
-  if (type === 'interRegional') return report.corridors.map((c) => ({ from: c.from, to: c.to, ...toRow(c) }));
-  return report.regions.map((r) => ({ region: r.region, ...toRow(r) }));
+}
+
+function addUp(rows: Row[], columns: ReportColumn[]): Row {
+  const sum = (column: ReportColumn) => rows.reduce((total, row) => total + (Number(row[column]) || 0), 0);
+  const total: Row = Object.fromEntries(columns.map((column) => [column, TEXT_COLUMNS.includes(column) ? '' : sum(column)]));
+  // Percentages cannot be added up, so the total comes from the counts behind them.
+  if (columns.includes('onTimePct')) {
+    total.onTimePct = onTimePercent({ departures: sum('departures'), onTime: sum('onTime') }) ?? '—';
+  }
+  return total;
 }
 
 export function buildReportTable(type: ReportType, report: FederalReport, lang: Language): ReportTable {
@@ -88,14 +128,15 @@ export function buildReportTable(type: ReportType, report: FederalReport, lang: 
   const rows = buildRows(type, report, lang);
   const cells = (row: Row) => columns.map((column) => row[column] ?? '');
   const format = (row: Cell[]) => row.map((value) => (typeof value === 'number' ? formatCount(value) : value));
-  const totalRow = type === 'managerActivity' || rows.length === 0
-    ? null
-    : cells({ ...toRow(addUp(type === 'interRegional' ? report.corridors : report.regions)), [columns[0]]: t.total });
+  const total = addUp(rows, columns);
+  const totalRow = type === 'managerActivity' || rows.length === 0 ? null : cells({ ...total, [columns[0]]: t.total });
+  const countsTrips = type === 'departures' || type === 'punctuality';
   return {
     headers: columns.map((column) => t.columns[column]),
     values: rows.map(cells),
     display: rows.map((row) => format(cells(row))),
     totals: totalRow && { values: totalRow, display: format(totalRow) },
     numeric: columns.map((column) => !TEXT_COLUMNS.includes(column)),
+    isEmpty: rows.length === 0 || (countsTrips && !total.departures && !total.cancelled),
   };
 }

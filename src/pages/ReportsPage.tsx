@@ -10,9 +10,9 @@ import { useLoad } from '../hooks/useLoad';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { FederalReport, Language, Region } from '../types';
 import { downloadCsv } from '../utils/csv';
-import { addDays, lastFourteenDays, todayInAddisAbaba } from '../utils/dates';
-import { formatCount, formatLongDate, formatPeriod } from '../utils/format';
-import { buildReportTable, CHART_MEASURE, REPORT_TYPES, type ReportType } from '../utils/reportTable';
+import { addDays, countDays, lastFourteenDays, todayInAddisAbaba } from '../utils/dates';
+import { formatCount, formatLongDate, formatPercent, formatPeriod } from '../utils/format';
+import { buildReportTable, CHART_MEASURE, isSnapshot, onTimePercent, REPORT_TYPES, type ReportType } from '../utils/reportTable';
 
 interface ReportsPageProps {
   lang: Language;
@@ -35,7 +35,7 @@ export function ReportsPage({ lang, actorName }: ReportsPageProps) {
   const [dates, setDates] = useState(lastFourteenDays);
   /** The last filters that were valid. The report always shows these. */
   const [filters, setFilters] = useState<ReportFilters>({ ...dates, regionId: '' });
-  const rangeError = checkRange(dates.from, dates.to, today);
+  const rangeError = isSnapshot(type) ? null : checkRange(dates.from, dates.to, today);
   const { state: regionState } = useLoad<Region[]>(fetchRegions);
   const loadReport = useCallback(() => fetchFederalReport(filters), [filters]);
   const { state, retry } = useLoad(loadReport);
@@ -64,7 +64,7 @@ export function ReportsPage({ lang, actorName }: ReportsPageProps) {
             {REPORT_TYPES.map((option) => <option key={option} value={option}>{t.types[option]}</option>)}
           </select>
         </div>
-        {(['from', 'to'] as const).map((field) => (
+        {!isSnapshot(type) && (['from', 'to'] as const).map((field) => (
           <div key={field} className="filter-field">
             <label htmlFor={`report-${field}`}>{t[field]}</label>
             <input
@@ -127,11 +127,12 @@ function ReportContent({ type, report, regionName, upToDate, datesValid, lang, a
   const [printedAt, setPrintedAt] = useState<Date | null>(null);
   const table = buildReportTable(type, report, lang);
   const measure = CHART_MEASURE[type];
-  const isEmpty = type === 'managerActivity' ? report.managers.length === 0 : report.totals.departures === 0;
-  const canExport = upToDate && datesValid && !isEmpty;
-  const details = `${formatPeriod(report.from, report.to, lang)} · ${regionName}`;
-  const fileName = `safar-federal-${type.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}_${report.from}_${report.to}`;
-  const measureLabel = measure === 'departures' || measure === 'interRegional' || !measure ? t.types[type] : t.columns[measure];
+  const snapshot = isSnapshot(type);
+  const canExport = upToDate && datesValid && !table.isEmpty;
+  const today = todayInAddisAbaba();
+  const details = `${snapshot ? t.asOf(formatPeriod(today, today, lang)) : formatPeriod(report.from, report.to, lang)} · ${regionName}`;
+  const fileName = `safar-federal-${type.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}_${snapshot ? today : `${report.from}_${report.to}`}`;
+  const measureLabel = measure === 'cancelled' ? t.columns.cancelled : t.types[type];
 
   const handlePrint = () => {
     const pageTitle = document.title;
@@ -147,14 +148,9 @@ function ReportContent({ type, report, regionName, upToDate, datesValid, lang, a
 
   return (
     <div className={upToDate ? undefined : 'is-updating'} aria-busy={!upToDate}>
-      <KpiGrid
-        items={[
-          { label: t.columns.departures, value: formatCount(report.totals.departures) },
-          { label: t.types.interRegional, value: formatCount(report.totals.interRegional) },
-        ]}
-      />
+      {!snapshot && <TripKpis report={report} lang={lang} />}
 
-      {measure && !isEmpty && (
+      {measure && !table.isEmpty && (
         <DailyChart
           title={t.chartTitle(measureLabel)}
           subtitle={t.chartSubtitle}
@@ -181,7 +177,7 @@ function ReportContent({ type, report, regionName, upToDate, datesValid, lang, a
             <button type="button" className="btn btn-primary" disabled={!canExport} onClick={handlePrint}>{t.exportPdf}</button>
           </div>
         </div>
-        {isEmpty ? (
+        {table.isEmpty ? (
           <p className="state-message" role="status">{t.empty}</p>
         ) : (
           <div tabIndex={0} role="region" aria-labelledby="report-title" className="table-wrapper">
@@ -220,5 +216,35 @@ function ReportContent({ type, report, regionName, upToDate, datesValid, lang, a
         />
       )}
     </div>
+  );
+}
+
+/** The period's main figures, each next to the same number of days just before it. */
+function TripKpis({ report, lang }: { report: FederalReport; lang: Language }) {
+  const t = TRANSLATIONS[lang].reports;
+  const { totals, previous } = report;
+  const days = countDays(report.from, report.to);
+  const count = (label: string, now: number, before: number) => {
+    const change = before > 0 ? Math.round((100 * (now - before)) / before) : null;
+    const sign = change !== null && change > 0 ? '+' : '';
+    return {
+      label,
+      value: formatCount(now),
+      hint: `${change === null ? '' : `${sign}${change}% · `}${t.previous(formatCount(before), days)}`,
+    };
+  };
+  return (
+    <KpiGrid
+      items={[
+        count(t.columns.departures, totals.departures, previous.departures),
+        count(t.types.interRegional, totals.interRegional, previous.interRegional),
+        {
+          label: t.onTimeRate,
+          value: formatPercent(onTimePercent(totals)),
+          hint: t.previous(formatPercent(onTimePercent(previous)), days),
+        },
+        count(t.columns.cancelled, totals.cancelled, previous.cancelled),
+      ]}
+    />
   );
 }

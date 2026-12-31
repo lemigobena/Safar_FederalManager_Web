@@ -54,6 +54,10 @@ export interface Translations {
     today: string;
     departures: string;
     departuresHint: (interRegional: number) => string;
+    onTime: string;
+    onTimeHint: (onTime: number, departures: number) => string;
+    cancelled: string;
+    cancelledHint: (regions: number) => string;
     activeManagers: string;
     activeManagersHint: (suspended: number) => string;
     regionsTitle: string;
@@ -128,6 +132,9 @@ export interface Translations {
     generated: (date: string, name: string) => string;
     chartTitle: (measure: string) => string;
     chartSubtitle: string;
+    asOf: (date: string) => string;
+    onTimeRate: string;
+    previous: (value: string, days: number) => string;
     types: Record<ReportType, string>;
     columns: Record<ReportColumn, string>;
   };
@@ -182,6 +189,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       today: 'Today',
       departures: 'Departures today',
       departuresHint: (n) => `${n} to another region`,
+      onTime: 'On time today',
+      onTimeHint: (n, all) => `${n} of ${all} departures`,
+      cancelled: 'Cancelled today',
+      cancelledHint: (n) => (n === 0 ? 'No region affected' : `In ${n} ${n === 1 ? 'region' : 'regions'}`),
       activeManagers: 'Active Regional Managers',
       activeManagersHint: (n) => (n === 0 ? 'None suspended' : `${n} suspended`),
       regionsTitle: 'Regions today',
@@ -257,10 +268,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       generated: (date, name) => `Generated ${date} by ${name}`,
       chartTitle: (measure) => `${measure} by day`,
       chartSubtitle: 'For the selected dates and region',
+      asOf: (date) => `As of ${date}`,
+      onTimeRate: 'On time',
+      previous: (value, days) => `${days === 1 ? 'Previous day' : `Previous ${days} days`}: ${value}`,
       types: {
         departures: 'Departures',
-        refunds: 'Refunds',
         interRegional: 'Inter-regional trips',
+        punctuality: 'On time and cancellations',
+        demand: 'Travel demand',
+        safety: 'Vehicle and licence safety',
+        coverage: 'Region coverage',
         managerActivity: 'Regional Manager activity',
       },
       columns: {
@@ -270,9 +287,20 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         departures: 'Departures',
         withinRegion: 'Within region',
         interRegional: 'To another region',
-        refunds: 'Refunds',
-        refundedEtb: 'Refunded (ETB)',
+        onTime: 'On time',
+        onTimePct: 'On time (%)',
+        cancelled: 'Cancelled trips',
+        requests: 'Trip requests',
+        seatsRequested: 'Seats requested',
+        vehicles: 'Vehicles',
+        passed: 'Passed inspection',
+        pending: 'Inspection pending',
+        suspended: 'Suspended vehicles',
+        drivers: 'Active drivers',
+        expiredLicences: 'Expired licences',
         activeManagers: 'Active managers',
+        stations: 'Active stations',
+        stationsWithoutManager: 'Stations without a manager',
         manager: 'Regional Manager',
         status: 'Status',
         assigned: 'Station Managers assigned',
@@ -328,6 +356,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       today: 'ዛሬ',
       departures: 'የዛሬ መነሻዎች',
       departuresHint: (n) => `${n} ወደ ሌላ ክልል`,
+      onTime: 'ዛሬ በሰዓቱ የተነሱ',
+      onTimeHint: (n, all) => `ከ${all} መነሻዎች ${n}`,
+      cancelled: 'ዛሬ የተሰረዙ',
+      cancelledHint: (n) => (n === 0 ? 'የተጎዳ ክልል የለም' : `በ${n} ክልል`),
       activeManagers: 'ንቁ የክልል ሥራ አስኪያጆች',
       activeManagersHint: (n) => (n === 0 ? 'የታገደ የለም' : `${n} የታገዱ`),
       regionsTitle: 'ክልሎች ዛሬ',
@@ -402,10 +434,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       generated: (date, name) => `${date} በ${name} የተዘጋጀ`,
       chartTitle: (measure) => `${measure} በቀን`,
       chartSubtitle: 'ለተመረጡት ቀናትና ክልል',
+      asOf: (date) => `እስከ ${date} ባለው ሁኔታ`,
+      onTimeRate: 'በሰዓቱ የተነሱ',
+      previous: (value, days) => `${days === 1 ? 'ከዚያ በፊት የነበረው ቀን' : `ከዚያ በፊት የነበሩት ${days} ቀናት`}፦ ${value}`,
       types: {
         departures: 'መነሻዎች',
-        refunds: 'ተመላሽ ገንዘብ',
         interRegional: 'የክልል አቋራጭ ጉዞዎች',
+        punctuality: 'በሰዓቱ የተነሱ እና የተሰረዙ',
+        demand: 'የጉዞ ፍላጎት',
+        safety: 'የተሽከርካሪና የመንጃ ፈቃድ ደህንነት',
+        coverage: 'የክልል ሽፋን',
         managerActivity: 'የክልል ሥራ አስኪያጆች እንቅስቃሴ',
       },
       columns: {
@@ -415,9 +453,20 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         departures: 'መነሻዎች',
         withinRegion: 'በክልሉ ውስጥ',
         interRegional: 'ወደ ሌላ ክልል',
-        refunds: 'ተመላሾች',
-        refundedEtb: 'የተመለሰ (ብር)',
+        onTime: 'በሰዓቱ የተነሱ',
+        onTimePct: 'በሰዓቱ የተነሱ (%)',
+        cancelled: 'የተሰረዙ ጉዞዎች',
+        requests: 'የጉዞ ጥያቄዎች',
+        seatsRequested: 'የተጠየቁ መቀመጫዎች',
+        vehicles: 'ተሽከርካሪዎች',
+        passed: 'ምርመራ ያለፉ',
+        pending: 'ምርመራ የሚጠብቁ',
+        suspended: 'የታገዱ ተሽከርካሪዎች',
+        drivers: 'ንቁ አሽከርካሪዎች',
+        expiredLicences: 'ጊዜው ያለፈባቸው ፈቃዶች',
         activeManagers: 'ንቁ ሥራ አስኪያጆች',
+        stations: 'ንቁ መናኸሪያዎች',
+        stationsWithoutManager: 'ሥራ አስኪያጅ የሌላቸው መናኸሪያዎች',
         manager: 'የክልል ሥራ አስኪያጅ',
         status: 'ሁኔታ',
         assigned: 'የተመደቡ የመናኸሪያ ሥራ አስኪያጆች',
@@ -474,6 +523,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       today: "Har'a",
       departures: "Ka'umsa har'aa",
       departuresHint: (n) => `${n} gara naannoo biraatti`,
+      onTime: "Har'a yeroon kan ka'an",
+      onTimeHint: (n, all) => `Ka'umsa ${all} keessaa ${n}`,
+      cancelled: "Har'a kan haqaman",
+      cancelledHint: (n) => (n === 0 ? 'Naannoon miidhame hin jiru' : `Naannoo ${n} keessatti`),
       activeManagers: 'Hoggantoota Naannoo hojii irra jiran',
       activeManagersHint: (n) => (n === 0 ? 'Kan uggurame hin jiru' : `${n} uggurame`),
       regionsTitle: "Naannolee har'a",
@@ -548,10 +601,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       generated: (date, name) => `${date} ${name}n kan qophaa'e`,
       chartTitle: (measure) => `${measure} guyyaa guyyaan`,
       chartSubtitle: 'Guyyootaa fi naannoo filatameef',
+      asOf: (date) => `Haala hanga ${date}`,
+      onTimeRate: "Yeroon kan ka'an",
+      previous: (value, days) => `${days === 1 ? 'Guyyaa isa dura' : `Guyyoota ${days} isaan dura`}: ${value}`,
       types: {
         departures: "Ka'umsa",
-        refunds: "Maallaqa deebi'e",
         interRegional: 'Imala naannolee gidduu',
+        punctuality: "Yeroon ka'uu fi haqamuu",
+        demand: 'Fedhii imalaa',
+        safety: 'Nageenya konkolaataa fi hayyamaa',
+        coverage: 'Haguuggii naannoo',
         managerActivity: 'Sochii Hoggantoota Naannoo',
       },
       columns: {
@@ -561,9 +620,20 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         departures: "Ka'umsa",
         withinRegion: 'Naannoo keessa',
         interRegional: 'Gara naannoo biraa',
-        refunds: "Deebi'ii",
-        refundedEtb: "Kan deebi'e (ETB)",
+        onTime: "Yeroon kan ka'an",
+        onTimePct: "Yeroon kan ka'an (%)",
+        cancelled: 'Imala haqame',
+        requests: 'Gaaffii imalaa',
+        seatsRequested: 'Teessoo gaafatame',
+        vehicles: 'Konkolaattota',
+        passed: 'Qorannoo kan darban',
+        pending: 'Qorannoo kan eegan',
+        suspended: 'Konkolaattota ugguraman',
+        drivers: 'Konkolaachistoota hojii irra',
+        expiredLicences: 'Hayyama yeroon irra darbe',
         activeManagers: 'Hoggantoota hojii irra',
+        stations: 'Buufatoota hojii irra',
+        stationsWithoutManager: 'Buufatoota hogganaa hin qabne',
         manager: 'Hogganaa Naannoo',
         status: 'Haala',
         assigned: 'Hoggantoota Buufataa ramadaman',

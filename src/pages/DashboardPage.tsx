@@ -6,7 +6,8 @@ import { LoadStatus } from '../components/LoadStatus';
 import { useLoad } from '../hooks/useLoad';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { FederalOverview, Language } from '../types';
-import { formatCount, formatLongDate } from '../utils/format';
+import { formatCount, formatLongDate, formatPercent } from '../utils/format';
+import { onTimePercent } from '../utils/reportTable';
 
 export function DashboardPage({ lang }: { lang: Language }) {
   const t = TRANSLATIONS[lang].overview;
@@ -39,6 +40,8 @@ function OverviewContent({ overview, lang }: { overview: FederalOverview; lang: 
       <KpiGrid
         items={[
           { label: t.departures, value: formatCount(today.departures), hint: t.departuresHint(today.interRegional) },
+          { label: t.onTime, value: formatPercent(onTimePercent(today)), hint: t.onTimeHint(today.onTime, today.departures) },
+          { label: t.cancelled, value: formatCount(today.cancelled), hint: t.cancelledHint(regions.filter((r) => r.cancelled > 0).length) },
           { label: t.activeManagers, value: formatCount(overview.activeManagers), hint: t.activeManagersHint(overview.suspendedManagers) },
         ]}
       />
@@ -59,6 +62,8 @@ function OverviewContent({ overview, lang }: { overview: FederalOverview; lang: 
                   <th scope="col" className="numeric">{c.activeManagers}</th>
                   <th scope="col" className="numeric">{c.departures}</th>
                   <th scope="col" className="numeric">{c.interRegional}</th>
+                  <th scope="col" className="numeric">{c.onTimePct}</th>
+                  <th scope="col" className="numeric">{c.cancelled}</th>
                 </tr>
               </thead>
               <tbody>
@@ -68,6 +73,8 @@ function OverviewContent({ overview, lang }: { overview: FederalOverview; lang: 
                     <td className="numeric">{r.activeManagers}</td>
                     <td className="numeric">{formatCount(r.departures)}</td>
                     <td className="numeric">{formatCount(r.interRegional)}</td>
+                    <td className="numeric">{onTimePercent(r) ?? '—'}</td>
+                    <td className="numeric">{formatCount(r.cancelled)}</td>
                   </tr>
                 ))}
               </tbody>
